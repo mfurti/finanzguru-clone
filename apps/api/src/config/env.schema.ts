@@ -48,6 +48,8 @@ export const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  /** Proxies in front of the API whose forwarded client address is trusted (015); 0 = none. */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   /** Login attempts per minute and client IP. */
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(5),
 })

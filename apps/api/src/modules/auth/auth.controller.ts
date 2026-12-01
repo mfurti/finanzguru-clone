@@ -12,13 +12,13 @@ import {
   UseGuards,
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
-import { ThrottlerGuard } from '@nestjs/throttler'
 import type { FastifyRequest } from 'fastify'
 import { createZodDto } from 'nestjs-zod'
 import { z } from 'zod'
 import { type OwnerSessionDto, passwordChangeInput } from '@finance/shared'
 import { Public } from '../../common/decorators/public.decorator'
 import { AuthService } from './auth.service'
+import { ClientIpThrottlerGuard } from './client-ip-throttler.guard'
 import { SessionsService } from './sessions.service'
 
 class LoginDto extends createZodDto(z.object({ password: z.string().min(1).max(200) })) {}
@@ -33,7 +33,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(ClientIpThrottlerGuard)
   @Post('login')
   @HttpCode(HttpStatus.NO_CONTENT)
   async login(@Body() body: LoginDto, @Req() request: FastifyRequest): Promise<void> {
@@ -57,7 +57,7 @@ export class AuthController {
    * Change the password (014 US4): needs the current one; every other session ends, this one
    * stays logged in. Rate-limited like the login.
    */
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(ClientIpThrottlerGuard)
   @Post('password')
   @HttpCode(HttpStatus.NO_CONTENT)
   async changePassword(
