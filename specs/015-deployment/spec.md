@@ -12,7 +12,7 @@
 
 ### Session 2026-11-27
 
-- Q: Reachable from where? → A: Only from the home network and the owner's VPN, through the existing reverse proxy and the owner's domain. No port is opened to the internet.
+- Q: Reachable from where? → A: From the home network and the owner's VPN, and from outside through the owner's existing tunnel with client certificates (mTLS), exactly like the owner's other apps (updated 2026-12-02). No port is opened to the internet.
 - Q: Who runs commands on the server? → A: The agent prepares each step and runs it only after the owner's explicit OK in the chat; reading the current state with filtered, read-only queries is part of the preparation.
 - Q: How do the owner's current local data get to the server? → A: With the app's own backup and restore (014). Connections to bank and broker are set up again on the server because the server uses its own secret keys.
 
@@ -29,7 +29,7 @@ The owner opens the app at their own address from any device at home or over the
 **Acceptance Scenarios**:
 
 1. **Given** the deployment files and a filled settings file on the server, **When** the owner approves the start, **Then** the web part gets the fixed LAN address and fixed hardware address, joins the reverse proxy, and both parts report healthy within 2 minutes.
-2. **Given** the running stack, **When** the owner opens the address at home or over VPN, **Then** the login page loads over HTTPS with a valid certificate; from outside the home network and VPN the address does not answer.
+2. **Given** the running stack, **When** the owner opens the address at home, over VPN or from outside with their client certificate, **Then** the login page loads over HTTPS with a valid certificate; from outside without the client certificate the address is refused.
 3. **Given** the stack runs, **When** the server restarts, **Then** both parts come back without manual steps.
 4. **Given** the app part is not healthy yet, **When** the stack starts, **Then** the web part waits for it.
 
@@ -97,7 +97,7 @@ The server's own documentation lists the new stack and its fixed addresses, so n
 - **FR-001**: The repository MUST contain the deployment files (stack definition and an example settings file). They MUST NOT contain private values: no LAN addresses, hardware addresses, domain names, host names, server paths or secrets. Every such value comes from the server's git-ignored settings file.
 - **FR-002**: The stack definition MUST follow the server's rules: top-level order name, networks, services; the existing LAN network and the existing proxy network declared as external and never created or changed; only folder mounts with an explicit host path; secrets only in the settings file.
 - **FR-003**: The web part MUST run from the published image with a pinned version, with a fixed LAN address, a fixed hardware address, membership in the proxy network, a health check and an automatic restart.
-- **FR-004**: The web part MUST be published only through the reverse proxy on the owner's domain, over HTTPS with the certificate method the server already uses, on the internal HTTPS entry and with the server's standard security middleware. No port may be opened to the internet.
+- **FR-004**: The web part MUST be published only through the reverse proxy on the owner's domain, over HTTPS with the certificate method the server already uses, on the internal HTTPS entry and with the server's standard security middleware. Access from outside MUST go only through the owner's existing tunnel with client-certificate check, configured like the owner's other apps. No port may be opened to the internet.
 - **FR-005**: The app part MUST run from the published image with the same pinned version, only on the stack's internal network, with a health check, an automatic restart and one data folder for the database, uploaded logos, local logos and a staged restore.
 - **FR-006**: The web part MUST start only after the app part is healthy.
 - **FR-007**: The app MUST work behind the proxy: client addresses for the login limit come from the proxy's forwarded headers, and session cookies are marked secure.
@@ -120,7 +120,7 @@ The server's own documentation lists the new stack and its fixed addresses, so n
 ### Measurable Outcomes
 
 - **SC-001**: After approval, the stack is running and healthy within 2 minutes; the login page loads at the owner's address over HTTPS at home and over VPN.
-- **SC-002**: The address does not answer from outside the home network and VPN.
+- **SC-002**: From outside the home network and VPN, the address answers only with a valid client certificate; without it the request is refused before it reaches the app.
 - **SC-003**: After the data migration, account count, booking count and total net worth on the server equal the local app.
 - **SC-004**: An update and a rollback each take under 5 minutes of the owner's time and lose no data.
 - **SC-005**: A scan of the repository finds no private LAN address, hardware address, domain, host name, server path or secret.
@@ -133,4 +133,4 @@ The server's own documentation lists the new stack and its fixed addresses, so n
 - Images are published in the existing image registry of the repository; if the server needs a read-only login to pull them, the owner provides it on the server.
 - The server's documentation (compose rules, address table, stack overview) is the authority for style and addresses; its changes are committed only with the owner's OK.
 - Times follow Europe/Berlin.
-- Out of scope: opening the app to the internet, changing networks, firewall or router, automatic updates, multi-user operation.
+- Out of scope: opening a port to the internet, changing networks, firewall or router, automatic updates, multi-user operation. The tunnel entry and its client-certificate rule are set up in the tunnel provider's account by the owner (or by the agent with the owner's OK per change).

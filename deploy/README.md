@@ -77,6 +77,14 @@ the version), then `pnpm docker:local:down`. The local test uses `apps/api/.env`
    docker exec -it finance-api node dist/scripts/set-password.js
    ```
 
+## 3b. Access from outside (tunnel with client certificate)
+
+Like the owner's other apps: in the tunnel provider's account add a public host name for the
+app's domain to the existing tunnel, pointing to the reverse proxy the same way as the other
+host names, and add the host name to the client-certificate (mTLS) rule. Check: with the client
+certificate the login page loads; without it the request is refused. The owner makes these
+changes, or the agent with the owner's OK per change.
+
 ## 4. Move the owner's data
 
 1. Local app: Einstellungen › Daten › **Sicherung herunterladen**.

@@ -36,6 +36,7 @@
 - [ ] T011 [server] Stack folder with `compose.yaml` and `.env` (new secrets generated on the server, values never shown), `docker compose up -d`, health and HTTPS check from LAN and VPN, not from outside (Q5).
 - [ ] T012 [server] Data migration: backup of the local app → restore on the server → restart → compare counts and net worth (Q6); reconnect bank (new return address registered by the owner) and broker (Q7).
 - [ ] T013 [server] Backup: copy `backup.sh`, run once, crontab entry after OK (Q8).
+- [ ] T016 [US1] [server] Tunnel access like the other apps: public host name in the existing tunnel pointing to the proxy, host name added to the client-certificate (mTLS) rule; check with and without client certificate (SC-002). Done in the tunnel provider's account by the owner or with the owner's OK per change.
 - [ ] T014 [US4] [server] Server documentation: IP/MAC table and stack overview updated; homelab commit and push after OK.
 
 ## Phase 6: Polish
@@ -44,7 +45,7 @@
 
 ## Dependencies
 
-- T001–T003 → T004 → T005, T006 → T007 → T008 → merge → T009 → T010 → T011 → T012 → T013 → T014 → T015.
+- T001–T003 → T004 → T005, T006 → T007 → T008 → merge → T009 → T010 → T011 → T012 → T013 → T016 → T014 → T015.
 
 ## Implementation Strategy
 
