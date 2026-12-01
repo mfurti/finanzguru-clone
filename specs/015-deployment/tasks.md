@@ -24,7 +24,7 @@
 
 ## Phase 4: User Story 3 – Data moved and kept safe (P2)
 
-- [ ] T008 [US3] `deploy/backup.sh`: online backup via the running API container into `${DATA_DIR}/backup/app-YYYY-MM-DD.db`, `integrity_check`, 7-day retention, clear exit codes; tested locally against the local container (Q8 locally).
+- [X] T008 [US3] `deploy/backup.sh`: online backup via the running API container into `${DATA_DIR}/backup/app-YYYY-MM-DD.db`, `integrity_check`, 7-day retention, clear exit codes; tested locally against the local container (Q8 locally).
 
 ## Phase 4b: Release (after the PR is merged)
 
