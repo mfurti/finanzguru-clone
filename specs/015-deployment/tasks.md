@@ -16,7 +16,7 @@
 
 - [X] T004 [US1] `deploy/compose.yaml` and `deploy/.env.example` per contracts/deployment.md and data-model.md: order `name`, `networks`, `services`; external `${MACVLAN_NETWORK}` and `${PROXY_NETWORK}`, internal network; web with `ipv4_address`/`mac_address`, proxy network `{}`, Traefik labels (`Host`, `websecure`, cert resolver, middleware, port 3000, docker network); API internal only; bind mounts only (`${DATA_DIR}:/data`, key file read-only); health checks, `depends_on: service_healthy`, `restart: unless-stopped`, log rotation, `TZ`; every `.env.example` key with a comment and placeholder.
 - [X] T005 [US1] Guard test `apps/api/test/unit/deploy-guard.spec.ts`: `deploy/*` contains no IPv4 except `127.0.0.1`/`0.0.0.0`, no MAC, no domain except `example.com`/`localhost`, no absolute host path; compose check in CI (`docker compose -f deploy/compose.yaml --env-file deploy/.env.example config`) in `.github/workflows/ci.yml`.
-- [ ] T006 [US1] Local run of the release images: `compose.local.yaml` can run published images by tag (`FINANCE_IMAGE_TAG`), runbook section "Lokal testen"; owner check Q2–Q3.
+- [X] T006 [US1] Local run of the release images: `compose.local.yaml` can run published images by tag (`FINANCE_IMAGE_TAG`), runbook section "Lokal testen"; owner check Q2–Q3.
 
 ## Phase 3: User Story 2 – Release, update, rollback (P1)
 

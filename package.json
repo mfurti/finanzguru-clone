@@ -17,6 +17,7 @@
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "docker:local": "docker compose -f compose.local.yaml up -d --build",
     "docker:local:down": "docker compose -f compose.local.yaml down",
+    "docker:release": "docker compose -f compose.local.yaml -f compose.release.yaml up -d --no-build",
     "dev:local": "pnpm --filter @finance/shared build && pnpm --parallel --filter api --filter web run dev:local",
     "dev:local:https": "pnpm --filter @finance/shared build && pnpm --parallel --filter api --filter web run dev:local:https"
   },
