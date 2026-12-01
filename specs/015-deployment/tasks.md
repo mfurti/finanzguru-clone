@@ -10,7 +10,7 @@
 
 - [X] T001 Proxy trust: `TRUST_PROXY_HOPS` ("integer 0–5, default 0") in `apps/api/src/config/env.schema.ts`, Fastify `trustProxy` set from it in `apps/api/src/app.setup.ts`, login throttler tracks `request.ip` in `apps/api/src/modules/auth/`; API e2e: with 1 hop two forwarded client addresses are limited separately, a forged left-most `X-Forwarded-For` value does not count; with 0 hops the connection address counts.
 - [X] T002 Undecryptable credentials: Enable Banking and Scalable credential loads return "no credentials" on a failed decrypt and the source reports its reconnect state; nothing is deleted; `GET /api/sources` stays 200; unit + API e2e with credentials encrypted under another key.
-- [ ] T003 Start errors name the missing or invalid setting without its value (env validation message); unit test.
+- [X] T003 Start errors name the missing or invalid setting without its value (env validation message); unit test.
 
 ## Phase 2: User Story 1 – App runs on the owner's server (P1) 🎯 MVP
 

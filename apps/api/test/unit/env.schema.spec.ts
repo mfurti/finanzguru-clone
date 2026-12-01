@@ -47,4 +47,27 @@ describe('validateEnv', () => {
       /API_ENCRYPTION_KEY/,
     )
   })
+
+  it('names a missing or invalid setting but never prints its value (015 T003)', () => {
+    const secret = 'zu-kurzes-geheimnis'
+    const message = (() => {
+      try {
+        validateEnv({ ...valid, API_SESSION_SECRET: secret, TRUST_PROXY_HOPS: 'abc' })
+        return ''
+      } catch (error) {
+        return (error as Error).message
+      }
+    })()
+    expect(message).toMatch(/API_SESSION_SECRET/)
+    expect(message).toMatch(/TRUST_PROXY_HOPS/)
+    expect(message).not.toContain(secret)
+    expect(() => validateEnv({ API_ENCRYPTION_KEY: valid.API_ENCRYPTION_KEY })).toThrow(
+      /API_SESSION_SECRET/,
+    )
+  })
+
+  it('reads the trusted proxy hops, default none (015)', () => {
+    expect(validateEnv(valid).TRUST_PROXY_HOPS).toBe(0)
+    expect(validateEnv({ ...valid, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS).toBe(1)
+  })
 })
