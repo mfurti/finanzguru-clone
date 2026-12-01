@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoBudget } from './helpers'
 
 /**
  * 007 US4 (quickstart W6): Budget › Analyse with boxed figures, two-line month labels,
@@ -6,7 +7,7 @@ import { expect, test } from '@playwright/test'
  */
 test.describe('007 US4 cash-flow charts like the reference', () => {
   test('W6: figures, month axis, Sankey card and donut', async ({ page }, info) => {
-    await page.goto('/budget')
+    await gotoBudget(page, '/budget')
     await expect(page.getByTestId('summary-tiles')).toBeVisible()
     await expect(page.getByTestId('tile-income')).not.toContainText('NaN')
 

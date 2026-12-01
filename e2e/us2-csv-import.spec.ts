@@ -10,9 +10,12 @@ const expected = JSON.parse(
 
 async function upload(page: Page, file: string): Promise<void> {
   await page.goto('/settings/sources')
+  // A file chosen before hydration never reaches the component (the button stays disabled).
+  await page.waitForLoadState('networkidle')
   await page
     .locator('[data-testid="csv-upload"] input[type=file]')
     .setInputFiles(join(fixtures, file))
+  await expect(page.getByTestId('csv-upload-button')).toBeEnabled()
   await page.getByTestId('csv-upload-button').click()
 }
 

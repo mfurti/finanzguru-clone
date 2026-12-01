@@ -67,6 +67,10 @@ the version), then `pnpm docker:local:down`. The local test uses `apps/api/.env`
 4. **Check** – `https://<domain>` shows the login page at home and over VPN; from a mobile network
    without VPN the address does not answer.
 
+   The proxy issues a certificate for the new host name on the first request (DNS challenge of
+   the existing certificate resolver); existing certificates are not touched. Internal name
+   resolution must point the host name to the proxy.
+
 5. **Owner** – set the password once on the server:
 
    ```sh

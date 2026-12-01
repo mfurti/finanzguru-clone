@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoBudget } from './helpers'
 
 /**
  * Hovering the ECharts Sankey must not throw (011 fix): ECharts animates label colours on
@@ -8,7 +9,7 @@ test('hovering the Sankey raises no page error', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'one viewport is enough')
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/budget/sankey')
+  await gotoBudget(page, '/budget/sankey')
   const chart = page.getByTestId('sankey-chart')
   await expect(chart.locator('svg').first()).toBeVisible()
   const box = (await chart.boundingBox())!
