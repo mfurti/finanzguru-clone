@@ -38,3 +38,12 @@ describe('CryptoService', () => {
     expect(() => service(keyA).decrypt(Buffer.alloc(10))).toThrow(/too short/)
   })
 })
+
+describe('CryptoService.tryDecryptJson (015)', () => {
+  it('returns null for data encrypted with another key', () => {
+    const encrypted = service(keyA).encryptJson({ token: 't' })
+    expect(service(keyA).tryDecryptJson(encrypted)).toEqual({ token: 't' })
+    expect(service(keyB).tryDecryptJson(encrypted)).toBeNull()
+    expect(service(keyB).tryDecryptJson(Buffer.from('kurz'))).toBeNull()
+  })
+})

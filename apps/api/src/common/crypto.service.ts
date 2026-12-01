@@ -49,4 +49,16 @@ export class CryptoService {
   decryptJson<T>(payload: Buffer): T {
     return JSON.parse(this.decrypt(payload).toString('utf8')) as T
   }
+
+  /**
+   * Like `decryptJson`, but null when the payload was encrypted with another key (015: data
+   * restored on a server with its own `API_ENCRYPTION_KEY`) or is damaged.
+   */
+  tryDecryptJson<T>(payload: Buffer): T | null {
+    try {
+      return this.decryptJson<T>(payload)
+    } catch {
+      return null
+    }
+  }
 }

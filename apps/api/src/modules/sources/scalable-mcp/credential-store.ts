@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import type {
   OAuthClientInformationMixed,
   OAuthTokens,
@@ -25,11 +25,16 @@ export interface ScalableCredentials {
 
 /** Reads and writes the encrypted credentials of the Scalable data source row. */
 @Injectable()
-export class ScalableCredentialStore {
+export class ScalableCredentialStore implements OnApplicationBootstrap {
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     private readonly crypto: CryptoService,
   ) {}
+
+  /** On start (015): credentials from another installation's key ask for a reconnect. */
+  onApplicationBootstrap(): void {
+    this.load()
+  }
 
   /** Creates the data source row on first use (status `disabled` until connected). */
   ensureSource(): void {
@@ -52,7 +57,15 @@ export class ScalableCredentialStore {
       .where(eq(dataSource.id, SCALABLE_SOURCE_ID))
       .get()
     if (!row?.encrypted) return {}
-    return this.crypto.decryptJson<ScalableCredentials>(row.encrypted)
+    const credentials = this.crypto.tryDecryptJson<ScalableCredentials>(row.encrypted)
+    if (credentials) return credentials
+    // Encrypted with another key (restored backup, 015): the owner connects again.
+    this.db
+      .update(dataSource)
+      .set({ status: 'needs_reauth' })
+      .where(eq(dataSource.id, SCALABLE_SOURCE_ID))
+      .run()
+    return {}
   }
 
   update(patch: Partial<ScalableCredentials>): ScalableCredentials {
