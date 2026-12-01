@@ -20,7 +20,7 @@
 
 ## Phase 3: User Story 2 – Release, update, rollback (P1)
 
-- [ ] T007 [US2] `deploy/README.md` runbook: release (`git tag v0.15.0` + push → images), registry login if packages are private (owner), update (backup → tag → `pull` → `up -d`), rollback (previous tag, backup when the schema changed), each server command with what it changes; README "Deployment" section points to it.
+- [X] T007 [US2] `deploy/README.md` runbook: release (`git tag v0.15.0` + push → images), registry login if packages are private (owner), update (backup → tag → `pull` → `up -d`), rollback (previous tag, backup when the schema changed), each server command with what it changes; README "Deployment" section points to it.
 
 ## Phase 4: User Story 3 – Data moved and kept safe (P2)
 
