@@ -16,7 +16,10 @@ COPY apps/web apps/web
 RUN pnpm --filter @finance/shared build && pnpm --filter web build
 
 FROM node:26-bookworm-slim AS runtime
+# Release version from the git tag (release.yml); local builds stay 0.0.0 (016 T002).
+ARG APP_VERSION=0.0.0
 ENV NODE_ENV=production \
+  APP_VERSION=$APP_VERSION \
   HOST=0.0.0.0 \
   PORT=3000 \
   NUXT_API_BASE_URL=http://finance-api:3001 \

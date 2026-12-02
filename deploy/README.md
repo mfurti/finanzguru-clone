@@ -121,7 +121,7 @@ Restore a copy: stop the API, copy `backup/app-<date>.db` to `app.db` (remove `a
 1. Einstellungen › Daten › Sicherung herunterladen (or `./backup.sh`).
 2. Set `IMAGE_TAG` in `.env` to the new version.
 3. `docker compose pull && docker compose up -d`; the database is upgraded on start.
-4. Über die App shows the new version.
+4. Über die App shows the new version (the image carries it since 0.16; older images show 0.0.0).
 
 ## 7. Rollback
 
