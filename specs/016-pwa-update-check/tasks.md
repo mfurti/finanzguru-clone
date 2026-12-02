@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `@vite-pwa/nuxt`, `@vite-pwa/assets-generator` (dev) and `sortablejs` + `@types/sortablejs` (dev) with exact versions to `apps/web/package.json`, update `pnpm-lock.yaml`; record name, version and license in the plan's dependency note (`specs/016-pwa-update-check/plan.md` › Technical Context).
+- [X] T001 Add `@vite-pwa/nuxt`, `@vite-pwa/assets-generator` (dev) and `sortablejs` + `@types/sortablejs` (dev) with exact versions to `apps/web/package.json`, update `pnpm-lock.yaml`; record name, version and license in the plan's dependency note (`specs/016-pwa-update-check/plan.md` › Technical Context).
 
 ## Phase 2: Foundational (blocking)
 

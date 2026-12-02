@@ -15,7 +15,7 @@
 
 **Language/Version**: TypeScript 5 strict; Nuxt 4 + Nuxt UI 4 (web), NestJS 11 + Fastify + Drizzle + SQLite (API), zod schemas in `packages/shared`.
 
-**Primary Dependencies (new)**: `@vite-pwa/nuxt` (web), `@vite-pwa/assets-generator` (web, dev, icon generation), `sortablejs` + `@types/sortablejs` (web). Exact versions pinned at install, each at least two weeks old.
+**Primary Dependencies (new)**: `@vite-pwa/nuxt` (web), `@vite-pwa/assets-generator` (web, dev, icon generation), `sortablejs` + `@types/sortablejs` (web). Pinned (T001, all MIT): `@vite-pwa/nuxt` 2.0.1, `@vite-pwa/assets-generator` 2.0.0, `sortablejs` 1.15.7, `@types/sortablejs` 1.15.9; each released at least two weeks before 2026-12-02.
 
 **Storage**: no schema migration. Owner settings (014) gain `updateCheck: boolean` (default `true`) and `updateHintDismissed: string | null`; the check result is stored in `user_setting` under `update_check.state` (see data-model.md).
 

@@ -21,9 +21,11 @@
     "@nuxtjs/i18n": "^10.6.0",
     "@unovis/ts": "^1.8.1",
     "@unovis/vue": "^1.8.1",
+    "@vite-pwa/nuxt": "2.0.1",
     "d3-shape": "3.2.1",
     "echarts": "6.1.0",
     "nuxt": "^4.6.4",
+    "sortablejs": "1.15.7",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.46",
     "vue-echarts": "8.3.2",
@@ -32,6 +34,8 @@
   "devDependencies": {
     "@nuxt/test-utils": "^4.4.0",
     "@types/d3-shape": "3.1.8",
+    "@types/sortablejs": "1.15.9",
+    "@vite-pwa/assets-generator": "2.0.0",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4"
   }
