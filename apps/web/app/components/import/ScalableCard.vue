@@ -11,7 +11,20 @@ const props = defineProps<{ source: DataSourceDto | null }>()
 const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const toast = useToast()
-const busy = ref<'connect' | 'sync' | 'disconnect' | null>(null)
+const busy = ref<'connect' | 'sync' | 'disconnect' | 'complete' | null>(null)
+/**
+ * Login started on a server (015 T017/T018): Scalable forwards to a loopback address the
+ * browser cannot open, so the owner pastes that address here to finish the connection.
+ */
+const pending = ref<{ authorizationUrl: string } | null>(null)
+const pasted = ref('')
+const pasteError = ref<string | null>(null)
+
+/** Message the API gave for a refused request, else the generic error text. */
+function reason(error: unknown): string {
+  const data = (error as { data?: { statusMessage?: string } }).data
+  return data?.statusMessage ?? t('common.error')
+}
 
 const status = computed(() => props.source?.status ?? 'disabled')
 const connected = computed(() => status.value === 'active')
@@ -38,14 +51,21 @@ async function connect(): Promise<void> {
       method: 'POST',
     })
     if (result.authorizationUrl) {
+      if (result.redirectOrigin && result.redirectOrigin !== window.location.origin) {
+        // Scalable forwards to an address this browser cannot open: guided paste step.
+        pending.value = { authorizationUrl: result.authorizationUrl }
+        pasted.value = ''
+        pasteError.value = null
+        return
+      }
       // The owner logs in on Scalable's own page; Scalable redirects back to the callback.
       window.location.assign(result.authorizationUrl)
       return
     }
     toast.add({ title: t('scalable.connected'), color: 'success' })
     emit('changed')
-  } catch {
-    toast.add({ title: t('common.error'), color: 'error' })
+  } catch (error) {
+    toast.add({ title: reason(error), color: 'error' })
   } finally {
     busy.value = null
   }
@@ -69,6 +89,24 @@ async function sync(): Promise<void> {
 }
 
 const confirmOpen = ref(false)
+async function complete(): Promise<void> {
+  busy.value = 'complete'
+  pasteError.value = null
+  try {
+    await apiFetch('/api/sources/scalable/complete', {
+      method: 'POST',
+      body: { url: pasted.value.trim() },
+    })
+    pending.value = null
+    toast.add({ title: t('scalable.connected'), color: 'success' })
+    emit('changed')
+  } catch (error) {
+    pasteError.value = reason(error)
+  } finally {
+    busy.value = null
+  }
+}
+
 async function disconnect(): Promise<void> {
   busy.value = 'disconnect'
   try {
@@ -139,6 +177,58 @@ const { byInstitution } = await useAccountLogos()
         :label="t('scalable.disconnect')"
         data-testid="scalable-disconnect"
         @click="confirmOpen = true"
+      />
+    </div>
+
+    <div
+      v-if="pending"
+      class="mt-4 space-y-3 rounded-lg border border-default p-4 text-sm"
+      data-testid="scalable-paste"
+    >
+      <p class="font-medium">{{ t('scalable.paste.title') }}</p>
+      <ol class="list-decimal space-y-3 pl-5">
+        <li>
+          <p>{{ t('scalable.paste.step1') }}</p>
+          <UButton
+            class="mt-2"
+            icon="i-lucide-external-link"
+            :label="t('scalable.paste.open')"
+            :to="pending.authorizationUrl"
+            target="_blank"
+            external
+            data-testid="scalable-paste-open"
+          />
+        </li>
+        <li>{{ t('scalable.paste.step2') }}</li>
+        <li>
+          <p>{{ t('scalable.paste.step3') }}</p>
+          <form class="mt-2 flex flex-col gap-2 sm:flex-row" @submit.prevent="complete">
+            <UInput
+              v-model="pasted"
+              class="min-w-0 flex-1"
+              :placeholder="t('scalable.paste.placeholder')"
+              :aria-label="t('scalable.paste.placeholder')"
+              data-testid="scalable-paste-input"
+            />
+            <UButton
+              type="submit"
+              :disabled="!pasted.trim()"
+              :loading="busy === 'complete'"
+              :label="t('scalable.paste.finish')"
+              data-testid="scalable-paste-finish"
+            />
+          </form>
+          <p v-if="pasteError" class="mt-2 text-error" data-testid="scalable-paste-error">
+            {{ pasteError }}
+          </p>
+        </li>
+      </ol>
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        :label="t('common.cancel')"
+        @click="pending = null"
       />
     </div>
 
