@@ -13,3 +13,17 @@ Local checks first (dev machine), then the server runbook in `deploy/README.md`;
 | Q7 | server | reconnect bank (new return address registered) and broker | sync runs |
 | Q8 | server | `backup.sh` once, then cron after OK | consistent copy, 7-day retention |
 | Q9 | server | update to a new tag and back | data intact, version shown in Über die App |
+
+## Status (T015, 2026-12-02)
+
+| # | Result |
+|---|---|
+| Q1 | passed (CI step `docker compose … config --quiet`) |
+| Q2 | not run on the dev machine (no local container engine); covered by the first start on the server (Q5) with the same images |
+| Q3 | passed (API e2e `foreign-credentials`; on the server after the restore bank and broker showed "Neu verbinden") |
+| Q4 | passed (filtered read-only checks) |
+| Q5 | passed: both healthy in under 1 minute; login page over HTTPS at home; from outside only with the client certificate (403 without, SC-002) |
+| Q6 | passed: account count, booking count and net worth equal the local app |
+| Q7 | passed: bank reconnected (longest history the bank gives), broker reconnected through the paste step (T017–T019); both synced without errors |
+| Q8 | passed: consistent copy with integrity check, retention of dated copies only (#28); by the owner's decision run by hand, no cron |
+| Q9 | passed: 0.15.2 → 0.15.1 → 0.15.2, about 20 s each, bookings, accounts and sources unchanged |

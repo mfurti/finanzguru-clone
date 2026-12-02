@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Status**: Implemented (rollout 2026-12-02: v0.15.2 on the owner's server; update and rollback rehearsed)
 
 **Input**: User description: "Deployment (015) of Vermögenskompass to the owner's self-hosted Docker server: compose file and example settings following the server's rules, web container with fixed LAN address and fixed hardware address, health checks, reverse proxy with the owner's domain, images from the registry with a pinned version, app ready to run behind the proxy, rollout runbook with the owner's approval for every server step, data migration, backups, rollback. LAN/VPN only. No private values in the public repository."
 
