@@ -17,7 +17,10 @@ import { account, dataSource, importJob, transaction } from '../../src/database/
 import { SyncService } from '../../src/modules/sources/sync.service'
 import type { TransportFactory } from '../../src/modules/sources/scalable-mcp/client'
 import type { ScalableOAuthProvider } from '../../src/modules/sources/scalable-mcp/oauth-provider'
-import { SCALABLE_TRANSPORT } from '../../src/modules/sources/scalable-mcp/scalable-connection.service'
+import {
+  SCALABLE_TRANSPORT,
+  ScalableConnectionService,
+} from '../../src/modules/sources/scalable-mcp/scalable-connection.service'
 import { loginCookie } from '../helpers/auth'
 import { setTestEnv } from '../helpers/test-app'
 
@@ -124,8 +127,8 @@ describe('Scalable connection and source endpoints (004 US1)', () => {
     await app?.close()
   })
 
-  const call = (method: 'GET' | 'POST' | 'DELETE', url: string) =>
-    app.inject({ method, url, headers: { cookie } })
+  const call = (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) =>
+    app.inject({ method, url, headers: { cookie }, payload })
 
   it('returns Scalable’s login page when no grant is stored', async () => {
     mode = 'login'
@@ -134,13 +137,15 @@ describe('Scalable connection and source endpoints (004 US1)', () => {
     expect(res.json()).toEqual({
       connected: false,
       authorizationUrl: 'https://login.scalable.example/authorize?x=1',
+      // Where Scalable forwards to after the login (default: the local web app).
+      redirectOrigin: 'http://localhost:3000',
     })
   })
 
   it('activates the source and stores the tool manifest when the grant works', async () => {
     mode = 'connected'
     const res = await call('POST', '/api/sources/scalable/connect')
-    expect(res.json()).toEqual({ connected: true, authorizationUrl: null })
+    expect(res.json()).toEqual({ connected: true, authorizationUrl: null, redirectOrigin: null })
     const row = db.select().from(dataSource).where(eq(dataSource.id, 'scalable_mcp')).get()!
     expect(row.status).toBe('active')
     const manifest = row.toolManifest as { tools: { name: string; allowed: boolean }[] }
@@ -213,6 +218,46 @@ describe('Scalable connection and source endpoints (004 US1)', () => {
     expect(res.headers.location).toBe('/settings/sources?error=scalable&reason=agentic')
     const other = await call('GET', '/api/sources/scalable/callback?error=access_denied&state=x')
     expect(other.headers.location).toBe('/settings/sources?error=scalable&reason=denied')
+  })
+
+  describe('login finished from the pasted address (015 T017)', () => {
+    const complete = (url: string) => call('POST', '/api/sources/scalable/complete', { url })
+    const callbackUrl = 'http://localhost:3000/api/sources/scalable/callback'
+
+    it('accepts only the configured redirect address', async () => {
+      for (const url of [
+        'kein Link',
+        'https://evil.example/api/sources/scalable/callback?code=a&state=b',
+        'http://localhost:3000/api/sources/bank/callback?code=a&state=b',
+      ]) {
+        const res = await complete(url)
+        expect(res.statusCode).toBe(400)
+      }
+    })
+
+    it('explains a refusal from Scalable', async () => {
+      const description = encodeURIComponent('Please enable Agentic Investing first.')
+      const res = await complete(
+        `${callbackUrl}?error=access_denied&error_description=${description}&state=x`,
+      )
+      expect(res.statusCode).toBe(400)
+      expect(res.json().statusMessage).toMatch(/Agentic Investing/)
+    })
+
+    it('refuses a wrong state like the callback', async () => {
+      const res = await complete(`${callbackUrl}?code=abc&state=forged`)
+      expect(res.statusCode).toBe(400)
+    })
+
+    it('hands code and state to the normal login completion', async () => {
+      const finish = vi
+        .spyOn(app.get(ScalableConnectionService), 'callback')
+        .mockResolvedValueOnce(undefined)
+      const res = await complete(`${callbackUrl}?code=the-code&state=the-state`)
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual({ connected: true })
+      expect(finish).toHaveBeenCalledWith('the-code', 'the-state')
+    })
   })
 
   it('refuses a sync for CSV sources and unknown ids', async () => {

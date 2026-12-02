@@ -15,6 +15,8 @@ export const SCALABLE_SOURCE_ID = 'scalable_mcp'
 /** Everything the OAuth flow needs to persist; stored AES-GCM encrypted (FR-061). */
 export interface ScalableCredentials {
   clientInformation?: OAuthClientInformationMixed
+  /** Redirect address the client was registered with (015: re-register when it changes). */
+  redirectUri?: string
   tokens?: OAuthTokens
   /** Epoch ms when the access token expires (derived from expires_in). */
   expiresAt?: number

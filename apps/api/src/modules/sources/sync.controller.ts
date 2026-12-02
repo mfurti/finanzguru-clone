@@ -20,6 +20,7 @@ import {
   type BankInstitution,
   type ConnectResponse,
   type DataSourceDto,
+  scalableCompleteInput,
   type SyncStarted,
 } from '@finance/shared'
 import { asc, eq } from 'drizzle-orm'
@@ -39,6 +40,7 @@ import { ScalableConnectionService } from './scalable-mcp/scalable-connection.se
 import { SyncService } from './sync.service'
 
 class BankConnectDto extends createZodDto(bankConnectRequest) {}
+class ScalableCompleteDto extends createZodDto(scalableCompleteInput) {}
 
 /** Days before the consent end from which the app warns (005 R4). */
 export const CONSENT_WARNING_DAYS = 14
@@ -161,7 +163,7 @@ export class SyncController {
   ): Promise<void> {
     // Scalable refused (e.g. "Agentic Investing" not enabled): say why, no exchange attempt.
     if (error) {
-      const reason = /agentic investing/i.test(description ?? '') ? 'agentic' : 'denied'
+      const reason = ScalableConnectionService.refusal(description)
       await reply.redirect(`/settings/sources?error=scalable&reason=${reason}`, 302)
       return
     }
@@ -171,6 +173,17 @@ export class SyncController {
     } catch {
       await reply.redirect('/settings/sources?error=scalable', 302)
     }
+  }
+
+  /**
+   * Finishes the Scalable login from the address Scalable forwarded to (015 T017): on the server
+   * Scalable may only forward to a loopback address, so the owner pastes it here.
+   */
+  @Post('scalable/complete')
+  @HttpCode(HttpStatus.OK)
+  async complete(@Body() body: ScalableCompleteDto): Promise<{ connected: true }> {
+    await this.scalable.complete(body.url)
+    return { connected: true }
   }
 
   /** 202 with the run id; 409 while running or for CSV sources. */

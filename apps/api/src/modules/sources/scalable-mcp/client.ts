@@ -15,6 +15,22 @@ import type { ScalableOAuthProvider } from './oauth-provider'
 /** Per-request timeout for tool calls (tasks.md T053). */
 export const TOOL_TIMEOUT_MS = 30_000
 
+/** Scalable refused the redirect address at client registration (015 T017). */
+export const REDIRECT_REFUSED =
+  'Scalable lässt diese Rücksprung-Adresse nicht zu. Erlaubt sind nur localhost-Adressen ' +
+  '(SCALABLE_REDIRECT_URI).'
+
+/** Messages of an error and its causes, for recognising Scalable's OAuth refusals. */
+function messages(error: unknown): string {
+  const parts: string[] = []
+  let current: unknown = error
+  for (let depth = 0; current instanceof Error && depth < 5; depth++) {
+    parts.push(current.message)
+    current = current.cause
+  }
+  return parts.join(' | ')
+}
+
 export type TransportFactory = (url: URL, provider: ScalableOAuthProvider) => Transport
 
 export const httpTransport: TransportFactory = (url, provider) =>
@@ -60,6 +76,7 @@ export class ScalableMcpClient {
         if (url) return { status: 'authorization_required', authorizationUrl: url.toString() }
         throw new AuthExpiredError()
       }
+      if (/redirect.?uri/i.test(messages(error))) throw new UpstreamError(REDIRECT_REFUSED, error)
       throw new UpstreamError('Scalable MCP server not reachable', error)
     }
   }

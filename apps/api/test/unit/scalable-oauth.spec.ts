@@ -79,4 +79,14 @@ describe('ScalableOAuthProvider', () => {
   it('fails loudly without a stored verifier', () => {
     expect(() => provider.codeVerifier()).toThrow(/verifier/)
   })
+
+  it('registers again when the redirect address changed (015 T017)', () => {
+    provider.saveClientInformation({ client_id: 'client-local' })
+    expect(provider.clientInformation()).toEqual({ client_id: 'client-local' })
+    const server = new ScalableOAuthProvider(store, 'http://localhost:3000/other/callback')
+    expect(server.clientInformation()).toBeUndefined()
+    // A registration stored before 015 has no address: register again, too.
+    store.update({ clientInformation: { client_id: 'legacy' }, redirectUri: undefined })
+    expect(provider.clientInformation()).toBeUndefined()
+  })
 })
