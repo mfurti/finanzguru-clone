@@ -70,4 +70,20 @@ describe('validateEnv', () => {
     expect(validateEnv(valid).TRUST_PROXY_HOPS).toBe(0)
     expect(validateEnv({ ...valid, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS).toBe(1)
   })
+
+  it('treats empty optional settings as not set, like compose passes them (015)', () => {
+    const env = validateEnv({
+      ...valid,
+      ENABLE_BANKING_APP_ID: '',
+      ENABLE_BANKING_KEY_FILE: '',
+      TRUST_PROXY_HOPS: '',
+      SCALABLE_DAILY_SYNC: '',
+    })
+    expect(env.ENABLE_BANKING_APP_ID).toBeUndefined()
+    expect(env.ENABLE_BANKING_KEY_FILE).toBeUndefined()
+    expect(env.TRUST_PROXY_HOPS).toBe(0)
+    expect(env.SCALABLE_DAILY_SYNC).toBe(false)
+    // Required settings stay required when empty.
+    expect(() => validateEnv({ ...valid, API_SESSION_SECRET: '' })).toThrow(/API_SESSION_SECRET/)
+  })
 })
