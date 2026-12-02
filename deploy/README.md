@@ -105,7 +105,8 @@ changes, or the agent with the owner's OK per change.
 ## 5. Backups
 
 `backup.sh` writes a consistent copy of the database into `<DATA_DIR>/backup/` while the app
-runs, checks it and keeps 7 days. Run once by hand, then schedule after the owner's OK, e.g.:
+runs, checks it and keeps the copies of the last 7 days (`app-YYYY-MM-DD.db`); copies with other
+names, made by hand, are never removed. Run once by hand, then schedule after the owner's OK, e.g.:
 
 ```sh
 ./backup.sh
