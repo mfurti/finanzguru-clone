@@ -46,12 +46,18 @@ export class ScalableOAuthProvider implements OAuthClientProvider {
     return state
   }
 
+  /**
+   * The stored registration, but only if it was made for the current redirect address; a
+   * registration for another address (e.g. after moving to a server) would make Scalable refuse
+   * the login, so the SDK registers again.
+   */
   clientInformation(): OAuthClientInformationMixed | undefined {
-    return this.store.load().clientInformation
+    const { clientInformation, redirectUri } = this.store.load()
+    return clientInformation && redirectUri === this.redirectUri ? clientInformation : undefined
   }
 
   saveClientInformation(clientInformation: OAuthClientInformationMixed): void {
-    this.store.update({ clientInformation })
+    this.store.update({ clientInformation, redirectUri: this.redirectUri })
   }
 
   tokens(): OAuthTokens | undefined {
@@ -88,7 +94,7 @@ export class ScalableOAuthProvider implements OAuthClientProvider {
   invalidateCredentials(scope: 'all' | 'client' | 'tokens' | 'verifier' | 'discovery'): void {
     const keys = {
       all: undefined,
-      client: ['clientInformation'],
+      client: ['clientInformation', 'redirectUri'],
       tokens: ['tokens', 'expiresAt'],
       verifier: ['codeVerifier'],
       discovery: ['discoveryState'],

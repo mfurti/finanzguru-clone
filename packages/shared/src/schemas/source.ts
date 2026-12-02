@@ -42,8 +42,17 @@ export type SyncStarted = z.infer<typeof syncStarted>
 export const connectResponse = z.object({
   authorizationUrl: z.string().nullable(),
   connected: z.boolean(),
+  /**
+   * Origin Scalable forwards to after the login (015 T017). When it differs from the app's own
+   * origin (server: Scalable only allows loopback addresses), the owner pastes that address.
+   */
+  redirectOrigin: z.string().nullable(),
 })
 export type ConnectResponse = z.infer<typeof connectResponse>
+
+/** `POST /api/sources/scalable/complete`: the address Scalable forwarded to, pasted by the owner. */
+export const scalableCompleteInput = z.object({ url: z.string().trim().min(1).max(4000) })
+export type ScalableCompleteInput = z.infer<typeof scalableCompleteInput>
 
 /** `GET /api/sources/bank/institutions`: banks offered by Enable Banking (005 US1). */
 export const bankInstitution = z.object({

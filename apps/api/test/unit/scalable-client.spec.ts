@@ -8,7 +8,7 @@ import {
   ForbiddenToolError,
   UpstreamError,
 } from '../../src/modules/sources/errors'
-import { ScalableMcpClient } from '../../src/modules/sources/scalable-mcp/client'
+import { REDIRECT_REFUSED, ScalableMcpClient } from '../../src/modules/sources/scalable-mcp/client'
 import type { ScalableOAuthProvider } from '../../src/modules/sources/scalable-mcp/oauth-provider'
 
 const provider = () => ({ pendingAuthorizationUrl: null }) as unknown as ScalableOAuthProvider
@@ -93,5 +93,22 @@ describe('ScalableMcpClient', () => {
     await expect(
       new ScalableMcpClient(URL_, provider(), () => down).connect(),
     ).rejects.toBeInstanceOf(UpstreamError)
+  })
+
+  it('names a refused redirect address instead of "not reachable" (015 T017)', async () => {
+    const refused: Transport = {
+      start: async () => {
+        throw new Error('Registration failed', {
+          cause: new Error(
+            'Web clients may only register exact redirect URIs from the approved SaaS allowlist.',
+          ),
+        })
+      },
+      send: async () => undefined,
+      close: async () => undefined,
+    }
+    await expect(new ScalableMcpClient(URL_, provider(), () => refused).connect()).rejects.toThrow(
+      REDIRECT_REFUSED,
+    )
   })
 })

@@ -94,7 +94,11 @@ changes, or the agent with the owner's OK per change.
 5. Bank and broker show **Neu verbinden** (the server has its own encryption key):
    - Enable Banking: register `https://<domain>/api/sources/bank/callback` as return address in
      the Enable Banking control panel, then reconnect in Datenquellen.
-   - Scalable: reconnect in Datenquellen (the return address is sent at connect time).
+   - Scalable: reconnect in Datenquellen. Scalable allows only loopback return addresses for
+     self-hosted apps (`SCALABLE_REDIRECT_URI`, default `http://localhost:3000/…`), so after the
+     login the new tab shows an error page: copy its full address into the field the app shows
+     and choose **Verbindung abschließen**. Later syncs need no login; the server refreshes the
+     access itself.
 6. The restore brings the local owner and password along: log in with the local app's password
    (all sessions end with the restart).
 

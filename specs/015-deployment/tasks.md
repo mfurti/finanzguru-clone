@@ -39,13 +39,21 @@
 - [ ] T016 [US1] [server] Tunnel access like the other apps: public host name in the existing tunnel pointing to the proxy, host name added to the client-certificate (mTLS) rule; check with and without client certificate (SC-002). Done in the tunnel provider's account by the owner or with the owner's OK per change.
 - [ ] T014 [US4] [server] Server documentation: IP/MAC table and stack overview updated; homelab commit and push after OK.
 
+## Phase 5b: Broker login on the server (found during T012)
+
+Scalable registers OAuth clients only with redirect addresses on its own allowlist or loopback addresses (`localhost`, `127.0.0.1`); the server's domain is refused (`invalid_redirect_uri`). The server therefore signs in with a fixed loopback address, and the owner hands the address Scalable forwards to back to the app.
+
+- [X] T017 [US1] API: `POST /api/sources/scalable/complete` (`{ url }`) accepts only the configured redirect address (same origin and path), reads `code`, `state` or `error` from it and finishes the login like the callback; `connect` tells the web which origin Scalable will forward to; a stored client registration for another redirect address is dropped and registered again; Scalable's refusal reasons (redirect not allowed, Agentic Investing off) reach the owner instead of "not reachable", with the cause logged; unit + API e2e.
+- [X] T018 [US1] Web: Scalable card opens Scalable's login in a new tab when it forwards to another origin than the app's, then shows a guided step with an address field and "Verbindung abschließen"; errors are explained; component test.
+- [ ] T019 [US1] Deployment: `SCALABLE_REDIRECT_URI` defaults to the loopback address in `deploy/compose.yaml`, `.env.example` and runbook explain why; release `v0.15.2`; on the server: switch, reconnect Scalable.
+
 ## Phase 6: Polish
 
 - [ ] T015 Update and rollback rehearsal on the server (Q9) after OK; quickstart status; spec Status "Implemented".
 
 ## Dependencies
 
-- T001–T003 → T004 → T005, T006 → T007 → T008 → merge → T009 → T010 → T011 → T012 → T013 → T016 → T014 → T015.
+- T001–T003 → T004 → T005, T006 → T007 → T008 → merge → T009 → T010 → T011 → T012 → T013 → T016 → T017 → T018 → T019 → T014 → T015.
 
 ## Implementation Strategy
 

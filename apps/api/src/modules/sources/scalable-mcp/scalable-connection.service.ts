@@ -1,4 +1,10 @@
-import { BadRequestException, BadGatewayException, Inject, Injectable } from '@nestjs/common'
+import {
+  BadGatewayException,
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import type { ConnectResponse } from '@finance/shared'
 import { eq } from 'drizzle-orm'
@@ -20,6 +26,8 @@ export { SCALABLE_TRANSPORT } from './scalable-mcp.source'
  */
 @Injectable()
 export class ScalableConnectionService {
+  private readonly logger = new Logger(ScalableConnectionService.name)
+
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     private readonly store: ScalableCredentialStore,
@@ -34,10 +42,14 @@ export class ScalableConnectionService {
     try {
       const result = await client.connect()
       if (result.status === 'authorization_required') {
-        return { connected: false, authorizationUrl: result.authorizationUrl }
+        return {
+          connected: false,
+          authorizationUrl: result.authorizationUrl,
+          redirectOrigin: new URL(this.redirectUri()).origin,
+        }
       }
       await this.activate(client)
-      return { connected: true, authorizationUrl: null }
+      return { connected: true, authorizationUrl: null, redirectOrigin: null }
     } catch (error) {
       throw this.upstream(error)
     } finally {
@@ -63,6 +75,44 @@ export class ScalableConnectionService {
     }
   }
 
+  /**
+   * Finishes the login from the address Scalable forwarded to, pasted by the owner (015 T017).
+   * On the server Scalable may only forward to a loopback address, which the owner's browser
+   * cannot reach; the address still carries `code` and `state`. Only the configured redirect
+   * address is accepted, the state check stays the same as in the callback.
+   */
+  async complete(pasted: string): Promise<void> {
+    let url: URL
+    try {
+      url = new URL(pasted)
+    } catch {
+      throw new BadRequestException('Das ist keine vollständige Adresse.')
+    }
+    const expected = new URL(this.redirectUri())
+    if (url.origin !== expected.origin || url.pathname !== expected.pathname) {
+      throw new BadRequestException(
+        'Das ist nicht die Adresse, auf die Scalable nach der Anmeldung weiterleitet.',
+      )
+    }
+    const error = url.searchParams.get('error')
+    if (error) {
+      throw new BadRequestException(
+        ScalableConnectionService.refusal(url.searchParams.get('error_description')) === 'agentic'
+          ? 'Scalable hat abgelehnt: „Agentic Investing“ ist in den Sicherheitseinstellungen von Scalable nicht aktiviert.'
+          : 'Scalable hat die Anmeldung abgelehnt.',
+      )
+    }
+    await this.callback(
+      url.searchParams.get('code') ?? undefined,
+      url.searchParams.get('state') ?? undefined,
+    )
+  }
+
+  /** Why Scalable refused a login: "Agentic Investing" not enabled, or otherwise denied. */
+  static refusal(description: string | null | undefined): 'agentic' | 'denied' {
+    return /agentic investing/i.test(description ?? '') ? 'agentic' : 'denied'
+  }
+
   /** Deletes the grant; imported accounts and bookings stay. */
   disconnect(): void {
     this.store.ensureSource()
@@ -83,8 +133,12 @@ export class ScalableConnectionService {
       .run()
   }
 
+  private redirectUri(): string {
+    return this.config.getOrThrow<string>('SCALABLE_REDIRECT_URI')
+  }
+
   private provider(): ScalableOAuthProvider {
-    return new ScalableOAuthProvider(this.store, this.config.getOrThrow('SCALABLE_REDIRECT_URI'))
+    return new ScalableOAuthProvider(this.store, this.redirectUri())
   }
 
   private client(): ScalableMcpClient {
@@ -97,6 +151,11 @@ export class ScalableConnectionService {
 
   private upstream(error: unknown): Error {
     if (error instanceof BadRequestException) return error
+    // The cause (e.g. Scalable's OAuth answer) is needed to diagnose; it holds no secrets.
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : ''
+    this.logger.warn(
+      `Scalable: ${error instanceof Error ? error.message : String(error)}${cause ? ` (${cause})` : ''}`,
+    )
     return new BadGatewayException(
       error instanceof UpstreamError ? error.message : 'Scalable ist nicht erreichbar',
     )
