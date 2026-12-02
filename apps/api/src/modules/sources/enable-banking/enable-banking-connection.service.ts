@@ -6,6 +6,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  type OnApplicationBootstrap,
   ServiceUnavailableException,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
@@ -49,7 +50,7 @@ export class BankCallbackError extends BadRequestException {
  * encrypted session id and the approved account ids. Disconnecting deletes the access, never data.
  */
 @Injectable()
-export class EnableBankingConnectionService {
+export class EnableBankingConnectionService implements OnApplicationBootstrap {
   private readonly logger = new Logger(EnableBankingConnectionService.name)
 
   constructor(
@@ -220,13 +221,34 @@ export class EnableBankingConnectionService {
       .run()
   }
 
+  /**
+   * On start (015): credentials restored from a backup of another installation cannot be
+   * decrypted; the connection then shows as expired so the owner renews it.
+   */
+  onApplicationBootstrap(): void {
+    this.checkStoredCredentials()
+  }
+
+  checkStoredCredentials(): void {
+    this.load()
+  }
+
   private load(): BankCredentials {
     const row = this.db
       .select({ encrypted: dataSource.encryptedCredentials })
       .from(dataSource)
       .where(eq(dataSource.id, BANK_SOURCE_ID))
       .get()
-    return row?.encrypted ? this.crypto.decryptJson<BankCredentials>(row.encrypted) : {}
+    if (!row?.encrypted) return {}
+    const credentials = this.crypto.tryDecryptJson<BankCredentials>(row.encrypted)
+    if (credentials) return credentials
+    // Encrypted with another key (restored backup, 015): the owner renews the connection.
+    this.db
+      .update(dataSource)
+      .set({ status: 'consent_expired' })
+      .where(eq(dataSource.id, BANK_SOURCE_ID))
+      .run()
+    return {}
   }
 
   /** Merges into the stored credentials. */

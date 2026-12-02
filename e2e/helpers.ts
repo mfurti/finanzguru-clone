@@ -38,3 +38,21 @@ export async function openSettingsGroup(page: Page, key: string, label: string):
   }
   await expect(page).toHaveURL(new RegExp(`/settings/${key}`))
 }
+
+/**
+ * Month the demo data end in (`DEMO_END` in apps/api/src/database/demo.ts). Budget views open
+ * the current month, which has no demo bookings once the calendar has moved past it.
+ */
+export const DEMO_MONTH = 'November 2026'
+
+/** Opens a budget page and selects the demo month in the period picker. */
+export async function gotoBudget(page: Page, path: string): Promise<void> {
+  await page.goto(path)
+  await page.waitForLoadState('networkidle')
+  const label = page.getByTestId('period-label')
+  await expect(label).toBeVisible()
+  if ((await label.textContent())?.trim() === DEMO_MONTH) return
+  await page.getByTestId('period-picker').click()
+  await page.getByRole('option', { name: DEMO_MONTH, exact: true }).click()
+  await expect(label).toHaveText(DEMO_MONTH)
+}

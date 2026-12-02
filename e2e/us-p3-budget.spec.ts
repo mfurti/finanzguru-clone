@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { gotoBudget } from './helpers'
 
 /** 003 US3: budget area like the reference (quickstart W7–W8). */
 test.describe('003 US3 budget area', () => {
   test.skip(() => test.info().project.name !== 'desktop', 'runs once')
 
   test('W7: month dropdown, Sankey click filters the bookings', async ({ page }) => {
+    // Starts on the current month on purpose ("Aktueller Monat" disabled), then picks one.
     await page.goto('/budget/sankey')
     await expect(page.getByTestId('period-current')).toBeDisabled()
     await page.getByTestId('period-picker').click()
@@ -34,7 +36,7 @@ test.describe('003 US3 budget area', () => {
   })
 
   test('chevron opens the category detail with history and bookings', async ({ page }) => {
-    await page.goto('/budget')
+    await gotoBudget(page, '/budget')
     await page.locator('li > button[data-testid^="category-"]').first().click()
     await expect(page).toHaveURL(/\/budget\/categories\/[\w-]+/)
     await expect(page.getByTestId('category-detail')).toBeVisible()

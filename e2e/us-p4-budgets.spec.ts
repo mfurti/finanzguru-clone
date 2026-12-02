@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoBudget } from './helpers'
 
 /** 003 US4: Budgets page with chart and table (quickstart W9). */
 test.describe('003 US4 budgets page', () => {
@@ -26,13 +27,13 @@ test.describe('003 US4 budgets page', () => {
   test('shows the empty state without budgets', async ({ page, request }) => {
     const budgets = (await (await request.get('/api/budgets')).json()) as { id: string }[]
     for (const budget of budgets) await request.delete(`/api/budgets/${budget.id}`)
-    await page.goto('/budget/budgets')
+    await gotoBudget(page, '/budget/budgets')
     await expect(page.getByTestId('budget-empty')).toBeVisible()
     await expect(page.getByTestId('budget-chart')).toHaveCount(0)
   })
 
   test('W9: two budgets add up to the Gesamtbudget; overruns show in red', async ({ page }) => {
-    await page.goto('/budget/budgets')
+    await gotoBudget(page, '/budget/budgets')
     await addBudget(page, 'Lebenshaltung', '500')
     await addBudget(page, 'Wohnen', '900')
     await expect(page.getByTestId('budget-row')).toHaveCount(2)

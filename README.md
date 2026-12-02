@@ -107,7 +107,7 @@ pnpm dev                                        # http://localhost:3000
 
 ## Deployment
 
-Images are built by GitHub Actions and published to GHCR (`ghcr.io/mfurti/finanzguru-clone-web` and `-api`). The server only needs a `compose.yaml` and an `.env`; see the quickstart for the rollout steps.
+Images are built by GitHub Actions for every `v*` tag and published to GHCR (`ghcr.io/mfurti/finanzguru-clone-web` and `-api`). The server only needs [`deploy/compose.yaml`](deploy/compose.yaml) and an `.env` made from [`deploy/.env.example`](deploy/.env.example); release, rollout, data migration, backups, update and rollback are in the [deployment runbook](deploy/README.md).
 
 ## Privacy and security
 

@@ -1,0 +1,12 @@
+# Local test of the published release images (015 T006), before they go to the server:
+#   FINANCE_IMAGE_TAG=0.15.0 pnpm docker:release      -> pull + start, UI on http://localhost:3000
+#   pnpm docker:local:down                             -> stop
+# Same services, secrets and data folder as compose.local.yaml; only the images differ.
+services:
+  finance-api:
+    image: ghcr.io/${IMAGE_OWNER:-mfurti}/finanzguru-clone-api:${FINANCE_IMAGE_TAG:?set FINANCE_IMAGE_TAG}
+    pull_policy: always
+
+  finance-web:
+    image: ghcr.io/${IMAGE_OWNER:-mfurti}/finanzguru-clone-web:${FINANCE_IMAGE_TAG:?set FINANCE_IMAGE_TAG}
+    pull_policy: always

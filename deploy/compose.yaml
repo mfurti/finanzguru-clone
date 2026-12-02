@@ -1,0 +1,101 @@
+# Vermögenskompass on the owner's server (015). Every private value comes from the `.env`
+# next to this file (see .env.example); nothing private belongs in this file.
+# Runbook: deploy/README.md. Every command on the server only after the owner's OK.
+name: finance-clone
+
+networks:
+  finance-internal: {}
+  lan:
+    name: ${MACVLAN_NETWORK}
+    external: true
+  proxy:
+    name: ${PROXY_NETWORK}
+    external: true
+
+services:
+  finance-api:
+    image: ghcr.io/${IMAGE_OWNER}/finanzguru-clone-api:${IMAGE_TAG}
+    container_name: finance-api
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      NODE_ENV: production
+      PORT: '3001'
+      DATABASE_PATH: /data/app.db
+      API_SESSION_SECRET: ${API_SESSION_SECRET}
+      API_ENCRYPTION_KEY: ${API_ENCRYPTION_KEY}
+      COOKIE_SECURE: 'true'
+      # The web container is the one proxy in front of the API (015 R3).
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      SCALABLE_REDIRECT_URI: https://${FINANCE_DOMAIN}/api/sources/scalable/callback
+      ENABLE_BANKING_REDIRECT_URL: https://${FINANCE_DOMAIN}/api/sources/bank/callback
+      ENABLE_BANKING_APP_ID: ${ENABLE_BANKING_APP_ID:-}
+      ENABLE_BANKING_KEY_FILE: ${ENABLE_BANKING_KEY_FILE:-}
+      SCALABLE_DAILY_SYNC: ${SCALABLE_DAILY_SYNC:-false}
+      BANK_DAILY_SYNC: ${BANK_DAILY_SYNC:-false}
+    volumes:
+      # Database, uploaded and local logos, staged restore, backups.
+      - ${DATA_DIR}:/data
+      # Enable Banking private key, read-only; /dev/null when the bank is not used.
+      - ${ENABLE_BANKING_KEY_HOST_PATH:-/dev/null}:/run/secrets/enable-banking.pem:ro
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+      finance-internal: {}
+
+  finance-web:
+    image: ghcr.io/${IMAGE_OWNER}/finanzguru-clone-web:${IMAGE_TAG}
+    container_name: finance-web
+    restart: unless-stopped
+    depends_on:
+      finance-api:
+        condition: service_healthy
+    environment:
+      TZ: Europe/Berlin
+      NUXT_API_BASE_URL: http://finance-api:3001
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: ${PROXY_NETWORK}
+      traefik.http.routers.finance.rule: Host(`${FINANCE_DOMAIN}`)
+      traefik.http.routers.finance.entrypoints: websecure
+      traefik.http.routers.finance.tls.certresolver: ${CERT_RESOLVER}
+      traefik.http.routers.finance.middlewares: ${SECURE_MIDDLEWARE}
+      traefik.http.services.finance.loadbalancer.server.port: '3000'
+    networks:
+      finance-internal: {}
+      lan:
+        ipv4_address: ${FINANCE_WEB_IP}
+        mac_address: ${FINANCE_WEB_MAC}
+      proxy: {}

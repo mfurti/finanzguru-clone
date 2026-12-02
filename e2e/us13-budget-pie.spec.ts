@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { gotoBudget } from './helpers'
 
 /** Feature 002, US7: budget pie chart (quickstart W14) on the demo dataset. */
 test.describe('002 US7 Budget-Kreisdiagramm', () => {
   test.skip(() => test.info().project.name !== 'desktop', 'runs once')
 
   test('W14: % shares add up to 100 and hover links slice and row', async ({ page }) => {
-    await page.goto('/budget')
+    await gotoBudget(page, '/budget')
     const list = page.getByTestId('category-list')
     await expect(list.getByTestId('category-donut')).toBeVisible()
 

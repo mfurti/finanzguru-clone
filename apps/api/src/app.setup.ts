@@ -70,7 +70,16 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
 /**
  * Fastify adapter with the app's server options. Recipient keys (008) are up to 200 characters
  * and appear URL-encoded in paths (umlauts ×6), so params may be longer than Fastify's 100.
+ * `TRUST_PROXY_HOPS` (015): number of proxies in front of the API whose `X-Forwarded-For`
+ * entries are trusted (deployment: 1, the web container; Traefik's entry is the client).
+ * Read here because the adapter exists before the config module.
  */
 export function createFastifyAdapter(): FastifyAdapter {
-  return new FastifyAdapter({ maxParamLength: 1300 })
+  const hops = Number(process.env.TRUST_PROXY_HOPS ?? 0)
+  return new FastifyAdapter({
+    maxParamLength: 1300,
+    // Trust the closest `hops` addresses of the chain (connection first).
+    trustProxy:
+      Number.isInteger(hops) && hops > 0 ? (_address: string, hop: number) => hop < hops : false,
+  })
 }
