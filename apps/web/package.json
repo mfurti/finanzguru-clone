@@ -11,7 +11,8 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "dev:local": "nuxt dev --port 3100",
-    "dev:local:https": "nuxt dev --port 3100 --https"
+    "dev:local:https": "nuxt dev --port 3100 --https",
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "@finance/shared": "workspace:*",
