@@ -27,7 +27,9 @@ services:
       COOKIE_SECURE: 'true'
       # The web container is the one proxy in front of the API (015 R3).
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
-      SCALABLE_REDIRECT_URI: https://${FINANCE_DOMAIN}/api/sources/scalable/callback
+      # Scalable allows only loopback redirect addresses for self-hosted apps (015 T017): the
+      # owner finishes the login by pasting the forwarded address in Datenquellen.
+      SCALABLE_REDIRECT_URI: ${SCALABLE_REDIRECT_URI:-http://localhost:3000/api/sources/scalable/callback}
       ENABLE_BANKING_REDIRECT_URL: https://${FINANCE_DOMAIN}/api/sources/bank/callback
       ENABLE_BANKING_APP_ID: ${ENABLE_BANKING_APP_ID:-}
       ENABLE_BANKING_KEY_FILE: ${ENABLE_BANKING_KEY_FILE:-}
