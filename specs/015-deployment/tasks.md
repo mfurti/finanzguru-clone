@@ -28,16 +28,16 @@
 
 ## Phase 4b: Release (after the PR is merged)
 
-- [ ] T009 [US2] Release `v0.15.0` (tag after the owner's OK; release workflow green; both images exist with the tag).
+- [X] T009 [US2] Release `v0.15.0` (tag after the owner's OK; release workflow green; both images exist with the tag).
 
 ## Phase 5: Rollout on the server [server] (each step only after the owner's OK)
 
-- [ ] T010 [server] State check (read-only, filtered): networks exist, planned IP and MAC unused, stack folder free, registry access; result reported without secrets.
-- [ ] T011 [server] Stack folder with `compose.yaml` and `.env` (new secrets generated on the server, values never shown), `docker compose up -d`, health and HTTPS check from LAN and VPN, not from outside (Q5).
-- [ ] T012 [server] Data migration: backup of the local app → restore on the server → restart → compare counts and net worth (Q6); reconnect bank (new return address registered by the owner) and broker (Q7).
-- [ ] T013 [server] Backup: copy `backup.sh`, run once, crontab entry after OK (Q8).
-- [ ] T016 [US1] [server] Tunnel access like the other apps: public host name in the existing tunnel pointing to the proxy, host name added to the client-certificate (mTLS) rule; check with and without client certificate (SC-002). Done in the tunnel provider's account by the owner or with the owner's OK per change.
-- [ ] T014 [US4] [server] Server documentation: IP/MAC table and stack overview updated; homelab commit and push after OK.
+- [X] T010 [server] State check (read-only, filtered): networks exist, planned IP and MAC unused, stack folder free, registry access; result reported without secrets.
+- [X] T011 [server] Stack folder with `compose.yaml` and `.env` (new secrets generated on the server, values never shown), `docker compose up -d`, health and HTTPS check from LAN and VPN, not from outside (Q5).
+- [X] T012 [server] Data migration: backup of the local app → restore on the server → restart → compare counts and net worth (Q6); reconnect bank (new return address registered by the owner) and broker (Q7).
+- [X] T013 [server] Backup: copy `backup.sh`, run once, crontab entry after OK (Q8). Owner decision 2026-12-02: run by hand only, no crontab entry.
+- [X] T016 [US1] [server] Tunnel access like the other apps: public host name in the existing tunnel pointing to the proxy, host name added to the client-certificate (mTLS) rule; check with and without client certificate (SC-002). Done in the tunnel provider's account by the owner or with the owner's OK per change.
+- [X] T014 [US4] [server] Server documentation: IP/MAC table and stack overview updated; homelab commit and push after OK.
 
 ## Phase 5b: Broker login on the server (found during T012)
 
@@ -45,11 +45,11 @@ Scalable registers OAuth clients only with redirect addresses on its own allowli
 
 - [X] T017 [US1] API: `POST /api/sources/scalable/complete` (`{ url }`) accepts only the configured redirect address (same origin and path), reads `code`, `state` or `error` from it and finishes the login like the callback; `connect` tells the web which origin Scalable will forward to; a stored client registration for another redirect address is dropped and registered again; Scalable's refusal reasons (redirect not allowed, Agentic Investing off) reach the owner instead of "not reachable", with the cause logged; unit + API e2e.
 - [X] T018 [US1] Web: Scalable card opens Scalable's login in a new tab when it forwards to another origin than the app's, then shows a guided step with an address field and "Verbindung abschließen"; errors are explained; component test.
-- [ ] T019 [US1] Deployment: `SCALABLE_REDIRECT_URI` defaults to the loopback address in `deploy/compose.yaml`, `.env.example` and runbook explain why; release `v0.15.2`; on the server: switch, reconnect Scalable.
+- [X] T019 [US1] Deployment: `SCALABLE_REDIRECT_URI` defaults to the loopback address in `deploy/compose.yaml`, `.env.example` and runbook explain why; release `v0.15.2`; on the server: switch, reconnect Scalable.
 
 ## Phase 6: Polish
 
-- [ ] T015 Update and rollback rehearsal on the server (Q9) after OK; quickstart status; spec Status "Implemented".
+- [X] T015 Update and rollback rehearsal on the server (Q9) after OK; quickstart status; spec Status "Implemented".
 
 ## Dependencies
 
