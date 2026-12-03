@@ -1164,5 +1164,9 @@
     "licence": "Markenlogos: theSVG (MIT) und Simple Icons (CC0), in der App enthalten. Marken sind Eigentum ihrer Inhaber.",
     "institutionAppliesAll": "Gilt für alle Konten von {name}",
     "localHint": "Eigene Logos für Banken und Händler kannst du lokal im Logo-Ordner ablegen (siehe README)."
+  },
+  "offline": {
+    "notice": "Keine Verbindung zum Server. Angezeigte Zahlen sind nicht aktuell.",
+    "retry": "Erneut versuchen"
   }
 }

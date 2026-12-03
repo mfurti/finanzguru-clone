@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1d22" />
+    <title>Keine Verbindung · Vermögenskompass</title>
+    <!-- Shown by the service worker when a page cannot be loaded (016 US2). No figures here. -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #f4f4f5;
+        --card: #ffffff;
+        --text: #18181b;
+        --muted: #71717a;
+        --accent: #4f46e5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #1b1d22;
+          --card: #24272e;
+          --text: #f4f4f5;
+          --muted: #a1a1aa;
+          --accent: #818cf8;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        box-sizing: border-box;
+        background: var(--page);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 360px;
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--card);
+        text-align: center;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 0 8px;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 20px;
+        line-height: 1.5;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--accent);
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main data-testid="offline-page">
+      <h1>Keine Verbindung zum Server</h1>
+      <p>Die App zeigt deine Zahlen nur frisch vom Server. Prüfe WLAN, VPN oder Mobilfunk.</p>
+      <button type="button" onclick="location.reload()">Erneut versuchen</button>
+    </main>
+  </body>
+</html>

@@ -24,6 +24,9 @@ export const PWA_ICONS = [
 export const APPLE_TOUCH_ICON = 'apple-touch-icon-180x180.png'
 export const FAVICON = 'favicon.ico'
 
+/** Static page shown when a page cannot be loaded (016 US2). */
+export const OFFLINE_PAGE = 'offline.html'
+
 /** Window and status bar colours (page colours from main.css). */
 export const THEME_COLORS = { light: '#f4f4f5', dark: '#1b1d22' } as const
 
@@ -74,11 +77,23 @@ export const pwaOptions: Partial<ModuleOptions> = {
     icons: PWA_ICONS.map((icon) => ({ ...icon })),
   },
   generateSW: {
-    // App shell only: client bundle, styles, fonts, icons. No HTML pages, no /api.
-    globPatterns: ['_nuxt/**/*.{js,css,woff2}', '*.{png,ico,svg}'],
+    // App shell only: client bundle, styles, fonts, icons and the static offline page.
+    // No app pages, no /api.
+    globPatterns: ['_nuxt/**/*.{js,css,woff2}', '*.{png,ico,svg}', OFFLINE_PAGE],
     navigateFallback: null,
-    runtimeCaching: [],
+    runtimeCaching: [
+      {
+        // Pages always from the network; only when that fails the static offline page
+        // (no figures). NetworkOnly stores nothing (FR-004, FR-005).
+        urlPattern: ({ request }) => request.mode === 'navigate',
+        handler: 'NetworkOnly',
+        options: { precacheFallback: { fallbackURL: OFFLINE_PAGE } },
+      },
+    ],
     cleanupOutdatedCaches: true,
+    // Keep precache URLs as they are. The module would rewrite offline.html to /offline (meant
+    // for prerendered pages), which this server does not serve, and the install would fail.
+    manifestTransforms: [async (entries) => ({ manifest: entries, warnings: [] })],
   },
   client: {
     // Look for a new version hourly while the app stays open; opening it checks anyway.

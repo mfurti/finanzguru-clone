@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { CSP, pwaHead, pwaOptions, securityHeaders } from '../app-shell.config'
+import { CSP, OFFLINE_PAGE, pwaHead, pwaOptions, securityHeaders } from '../app-shell.config'
 
 describe('installable app configuration (016 T005)', () => {
   it('manifest names the app, opens standalone at the root and has its icons', () => {
@@ -25,15 +25,29 @@ describe('installable app configuration (016 T005)', () => {
     expect(pwaOptions.registerType).toBe('prompt')
   })
 
-  it('keeps only the app shell: no pages, no /api, no runtime caching', () => {
-    const workbox = pwaOptions.generateSW
-    expect(workbox?.navigateFallback).toBeNull()
-    expect(workbox?.runtimeCaching ?? []).toEqual([])
-    const patterns = workbox?.globPatterns ?? []
-    expect(patterns.length).toBeGreaterThan(0)
-    for (const pattern of patterns) {
+  it('keeps only the app shell: no app pages, no /api, pages network-only', () => {
+    const generate = pwaOptions.generateSW
+    expect(generate?.navigateFallback).toBeNull()
+    const patterns = generate?.globPatterns ?? []
+    expect(patterns).toContain(OFFLINE_PAGE)
+    for (const pattern of patterns.filter((entry) => entry !== OFFLINE_PAGE)) {
       expect(pattern).not.toMatch(/html|api|json/)
     }
+    const rules = generate?.runtimeCaching ?? []
+    expect(rules).toHaveLength(1)
+    const [rule] = rules
+    expect(rule?.handler).toBe('NetworkOnly')
+    expect(rule?.options?.cacheName).toBeUndefined()
+    expect(rule?.options?.precacheFallback?.fallbackURL).toBe(OFFLINE_PAGE)
+    const match = rule?.urlPattern as (input: { request: { mode: string } }) => boolean
+    expect(match({ request: { mode: 'navigate' } })).toBe(true)
+    expect(match({ request: { mode: 'cors' } })).toBe(false)
+  })
+
+  it('keeps precache addresses unchanged so offline.html stays reachable', async () => {
+    const [transform] = pwaOptions.generateSW?.manifestTransforms ?? []
+    const entries = [{ url: 'offline.html', revision: 'r', size: 1 }]
+    expect(await transform!(entries)).toEqual({ manifest: entries, warnings: [] })
   })
 
   it('allows the service worker and manifest from this host only', () => {
