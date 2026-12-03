@@ -51,6 +51,9 @@ import { AboutModule } from './modules/about/about.module'
         return {
           // Docker polls /api/health every 30 s; keep it out of the request log.
           exclude: [{ method: RequestMethod.GET, path: 'health' }],
+          // nestjs-pino defaults to '*', which Nest 11 (path-to-regexp v8) only
+          // accepts with a warning; '{*splat}' is the named wildcard it expects.
+          forRoutes: [{ path: '{*splat}', method: RequestMethod.ALL }],
           pinoHttp: {
             // LOG_LEVEL lets scripts (e.g. audit:figures) keep the request log quiet.
             level: env === 'test' ? 'silent' : (process.env.LOG_LEVEL ?? 'info'),
