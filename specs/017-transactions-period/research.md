@@ -9,7 +9,7 @@
 ## R2 – One calculation for budget and transactions
 
 - **Finding**: the API's `periodBounds`/`shiftPeriod` (`apps/api/src/domain/period.ts`) compute budget ranges incl. budget month start; the web's budget switcher re-implements the range text separately.
-- **Decision**: move `periodBounds`, `shiftPeriod` and the `Granularity` type into `packages/shared/src/period.ts` (pure, UTC, no dependencies) and re-export them from the API module so its callers and tests stay unchanged. Add `matchPeriod(from, to, startDay)` and `periodChoices(granularity, today, years = 5)` there. The web uses the same functions; the budget switcher's range text switches to `periodBounds` too.
+- **Decision**: move `periodBounds`, `shiftPeriod` and the `Granularity` type into `packages/shared/src/period.ts` (pure, UTC, no dependencies) and re-export them from the API module so its callers and tests stay unchanged. Add `matchPeriod(from, to, startDay)` and `periodChoices(granularity, today, startDay, years = 5)` there. The web uses the same functions; the budget switcher's range text switches to `periodBounds` too.
 - **Rationale**: SC-003 requires exactly the budget's ranges; one function guarantees it.
 
 ## R3 – Reusing the budget's look

@@ -54,7 +54,7 @@ apps/web/app/composables/useBookingPeriod.ts          # derive selection from st
 apps/web/app/components/transactions/BookingPeriodSwitcher.vue
 apps/web/app/pages/transactions.vue                   # switcher above BookingsTable
 apps/web/i18n/locales/de.json                         # periodPicker.all, periodPicker.custom, …
-apps/web/test/…                                       # component tests
+apps/web/tests/…                                      # component tests
 e2e/us017-transactions-period.spec.ts
 ```
 
