@@ -94,7 +94,7 @@ export const passwordChangeInput = z.object({
 })
 export type PasswordChangeInput = z.infer<typeof passwordChangeInput>
 
-/** `GET /api/about` (014 US4). */
+/** `GET /api/about` (014 US4; `update` since 016). */
 export const aboutDto = z.object({
   version: z.string(),
   /** Newest database migration of this build. */
@@ -108,6 +108,7 @@ export const aboutDto = z.object({
       lastError: z.string().nullable(),
     }),
   ),
+  update: z.lazy(() => updateInfo),
 })
 export type AboutDto = z.infer<typeof aboutDto>
 

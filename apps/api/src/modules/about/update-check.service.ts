@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { type UpdateInfo, releaseInfo } from '@finance/shared'
+import { type ReleaseInfo, type UpdateInfo, releaseInfo } from '@finance/shared'
 import { eq } from 'drizzle-orm'
 import { appVersion } from '../../common/app-version'
 import type { Env } from '../../config/env.schema'
@@ -9,7 +9,7 @@ import type { AppDatabase } from '../../database/drizzle.module'
 import { userSetting } from '../../database/schema'
 import { EMPTY_UPDATE_STATE, type UpdateCheckState, updateInfo } from '../../domain/version'
 import { SettingsService } from '../settings/settings.service'
-import { ReleaseClient } from './release-client'
+import { ReleaseCheckError, ReleaseClient } from './release-client'
 
 export const UPDATE_STATE_KEY = 'update_check.state'
 /** "Jetzt prüfen" within this time returns the stored result without a new request (FR-010). */
@@ -112,10 +112,26 @@ export class UpdateCheckService {
   }
 }
 
-/** The real release source, from `UPDATE_CHECK_REPOSITORY`. */
+/**
+ * Test-only release source (NODE_ENV=test and `UPDATE_CHECK_FAKE_RELEASE`): a fixed release or
+ * `fail`, so API and browser tests never reach the network.
+ */
+export function fakeReleaseSource(value: string): ReleaseSource {
+  return {
+    latest: async (): Promise<ReleaseInfo> => {
+      if (value === 'fail') throw new ReleaseCheckError('Versionsquelle nicht erreichbar')
+      return releaseInfo.parse(JSON.parse(value))
+    },
+  }
+}
+
+/** The real release source from `UPDATE_CHECK_REPOSITORY`; the fake one only in tests. */
 export const releaseClientProvider = {
   provide: RELEASE_CLIENT,
   inject: [ConfigService],
-  useFactory: (config: ConfigService<Env, true>): ReleaseSource =>
-    new ReleaseClient(config.get('UPDATE_CHECK_REPOSITORY', { infer: true })),
+  useFactory: (config: ConfigService<Env, true>): ReleaseSource => {
+    const fake = config.get('UPDATE_CHECK_FAKE_RELEASE', { infer: true })
+    if (config.get('NODE_ENV', { infer: true }) === 'test' && fake) return fakeReleaseSource(fake)
+    return new ReleaseClient(config.get('UPDATE_CHECK_REPOSITORY', { infer: true }))
+  },
 }

@@ -55,6 +55,11 @@ export const envSchema = z.object({
     .string()
     .regex(/^[\w-]+\/[\w.-]+$/, 'owner/name')
     .default('mfurti/finanzguru-clone'),
+  /**
+   * Test only (NODE_ENV=test): fixed answer of the release source instead of the network,
+   * JSON `{ version, publishedAt, url }` or `fail` (016 T014/T016). Ignored otherwise.
+   */
+  UPDATE_CHECK_FAKE_RELEASE: z.string().optional(),
   /** Login attempts per minute and client IP. */
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(5),
 })
