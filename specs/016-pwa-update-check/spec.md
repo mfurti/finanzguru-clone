@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Implemented (local production build and dev server 2026-12-03; phone installation and the installed iPhone app from outside are the owner's checks after the next release)
 
 **Input**: User description: "Feature 016: PWA installation and image update check. (A) Installable app: the owner installs Vermögenskompass on phone (Android, iOS) and desktop from the browser; own name, icon, start screen, standalone window, theme colours for light/dark; only the app shell is kept on the device, financial data never; offline notice instead of stale figures; after a server update the installed app offers 'Neu laden'. Risk: installed iOS apps and the client-certificate access from outside. (B) Update check for the server image, like Bambuddy: running version vs. newest published version under Einstellungen › Über die App, with link to the changes and an 'Update verfügbar' notice (small hint in the app, dismissable per version); check on the server, at most once a day and on demand, can be switched off, sends no owner data, failures show a quiet note. The update itself stays manual. Out of scope: push notifications, offline editing, automatic updates, app stores." Added by the owner on 2026-12-02: on the phone, dragging the chart cursor must not select text and must work like the mouse; in Einstellungen › Kategorien & Regeln subcategories can be moved to another category and take its colour; categories are separated by subtle divider lines.
 

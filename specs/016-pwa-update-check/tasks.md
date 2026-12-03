@@ -71,7 +71,7 @@
 
 ## Phase 8: Polish
 
-- [ ] T023 Quickstart run Q1–Q13 on the local production build and the dev server, results in `specs/016-pwa-update-check/quickstart.md` (status table); Q14 (installed iPhone app from outside with client certificate) left for the owner after the next release; README section "App installieren" in `README.md`; spec status "Implemented" in `specs/016-pwa-update-check/spec.md`.
+- [X] T023 Quickstart run Q1–Q13 on the local production build and the dev server, results in `specs/016-pwa-update-check/quickstart.md` (status table); Q14 (installed iPhone app from outside with client certificate) left for the owner after the next release; README section "App installieren" in `README.md`; spec status "Implemented" in `specs/016-pwa-update-check/spec.md`.
 
 ## Dependencies
 
