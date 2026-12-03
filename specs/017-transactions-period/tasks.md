@@ -40,7 +40,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Quickstart run Q1–Q12 on the dev server incl. 360 px light/dark (Q11) and the unchanged budget switcher (Q12); results in the status table of `specs/017-transactions-period/quickstart.md`; spec status "Implemented" in `specs/017-transactions-period/spec.md`.
+- [X] T009 Quickstart run Q1–Q12 on the dev server incl. 360 px light/dark (Q11) and the unchanged budget switcher (Q12); results in the status table of `specs/017-transactions-period/quickstart.md`; spec status "Implemented" in `specs/017-transactions-period/spec.md`.
 
 ## Dependencies
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft
+**Status**: Implemented (local production build 2026-12-03; the owner's check on the dev server with real data follows)
 
 **Input**: User description: "Monatsauswahl in Übersicht › Transaktionen (owner wish 2026-12-03): Today the period can only be set with two date fields Von/Bis in the filter panel. Add a period switcher above the bookings table like the budget period switcher: arrows ‹ › to step, 'Aktueller Monat' to jump back, a dropdown to pick a month, quarter or year of the last five years, plus 'Alle' (default, the list opens unchanged). The selection sets the existing period filter (the address stays the source, so links, the Ungeprüft tile and the export keep working); the date fields stay for custom ranges and a custom range shows as 'Eigener Zeitraum'. A month follows the owner's budget month start. Phone 360 px, light/dark, German. Not in scope: other pages, deployment."
 
