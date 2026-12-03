@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { APPLE_TOUCH_ICON, FAVICON, PWA_ICONS } from '../pwa-icons'
+import { APPLE_TOUCH_ICON, FAVICON, PWA_ICONS } from '../app-shell.config'
 
 const publicDir = join(__dirname, '../public')
 
