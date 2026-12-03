@@ -52,4 +52,16 @@ test.describe('no stale figures (016 US2)', () => {
     await expect(page.locator('body')).not.toContainText('€')
     await context.setOffline(false)
   })
+
+  test('a new app version waits for "Neu laden" instead of taking over (Q5)', async ({
+    request,
+  }) => {
+    // A real version change needs two builds; the server answers the browser's own update
+    // request with the build-time ETag, so it cannot be faked here. The "Neu laden" notice is
+    // covered by the component test (app-update-notice.spec.ts) and quickstart Q5. Here: the
+    // service worker does not activate itself, it waits for the app's SKIP_WAITING message.
+    const sw = await (await request.get('/sw.js')).text()
+    expect(sw).toContain('SKIP_WAITING')
+    expect(sw).not.toMatch(/\bclientsClaim\(|self\.skipWaiting\(\)\s*[,;]/)
+  })
 })
