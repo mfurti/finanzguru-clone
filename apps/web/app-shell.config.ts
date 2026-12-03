@@ -61,7 +61,6 @@ export const pwaOptions: Partial<ModuleOptions> = {
   // Ask before switching to a new version ("Neu laden"), never reload by itself (FR-006).
   registerType: 'prompt',
   registerWebManifestInRouteRules: true,
-  includeAssets: [FAVICON, APPLE_TOUCH_ICON, 'icon.svg'],
   manifest: {
     name: 'Vermögenskompass',
     short_name: 'Kompass',
@@ -91,6 +90,8 @@ export const pwaOptions: Partial<ModuleOptions> = {
 /** Head tags for installation on iOS and window colours per colour scheme. */
 export const pwaHead = {
   link: [
+    // Static link: the module's manifest component is not needed (and is absent in Vitest).
+    { rel: 'manifest', href: '/manifest.webmanifest' },
     { rel: 'icon', href: `/${FAVICON}`, sizes: '48x48' },
     { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
     { rel: 'apple-touch-icon', href: `/${APPLE_TOUCH_ICON}` },

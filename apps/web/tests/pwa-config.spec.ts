@@ -17,6 +17,10 @@ describe('installable app configuration (016 T005)', () => {
     expect(manifest.icons?.some((icon) => icon.purpose === 'maskable')).toBe(true)
   })
 
+  it('lists every precached file once (duplicates make the service worker fail)', () => {
+    expect(pwaOptions.includeAssets).toBeUndefined()
+  })
+
   it('asks before switching versions instead of reloading by itself', () => {
     expect(pwaOptions.registerType).toBe('prompt')
   })
@@ -44,5 +48,6 @@ describe('installable app configuration (016 T005)', () => {
     expect(media).toEqual(['(prefers-color-scheme: light)', '(prefers-color-scheme: dark)'])
     expect(pwaHead.meta.some((tag) => tag.name === 'apple-mobile-web-app-capable')).toBe(true)
     expect(pwaHead.link.some((tag) => tag.rel === 'apple-touch-icon')).toBe(true)
+    expect(pwaHead.link).toContainEqual({ rel: 'manifest', href: '/manifest.webmanifest' })
   })
 })
