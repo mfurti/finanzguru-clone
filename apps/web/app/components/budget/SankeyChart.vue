@@ -202,6 +202,7 @@ const ariaLabel = computed(() =>
       <div ref="root" class="min-w-[560px]" role="img" :aria-label="ariaLabel">
         <ClientOnly>
           <VChart
+            v-chart-touch
             :option="option"
             :style="{ height: `${height}px` }"
             :init-options="{ renderer: 'svg' }"

@@ -78,7 +78,7 @@ const barTooltip = (p: BarPoint) =>
       <template v-if="view === 'line'">
         <PeriodTabs v-model="period" class="mb-3" />
         <ClientOnly>
-          <VisXYContainer :data="line" :height="240" class="chart">
+          <VisXYContainer v-chart-touch :data="line" :height="240" class="chart">
             <VisLine :x="lineX" :y="lineY" color="var(--ui-primary)" :line-width="2" />
             <VisAxis type="x" :tick-format="tickDate" :num-ticks="4" :grid-line="false" />
             <VisAxis type="y" :tick-format="tickPct" :num-ticks="4" />
@@ -90,7 +90,7 @@ const barTooltip = (p: BarPoint) =>
       </template>
       <ReturnHeatmap v-else-if="view === 'heatmap'" :months="data!.months" :years="data!.years" />
       <ClientOnly v-else>
-        <VisXYContainer :data="bars" :height="220" class="chart chart-hover">
+        <VisXYContainer v-chart-touch :data="bars" :height="220" class="chart chart-hover">
           <VisGroupedBar :x="barX" :y="barY" :color="barColor" :rounded-corners="3" />
           <VisAxis
             type="x"

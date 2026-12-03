@@ -207,6 +207,8 @@ export function buildSankeyOption(input: SankeyOptionInput) {
     animationDuration: 600,
     tooltip: {
       trigger: 'item' as const,
+      // Finger: drag (forwarded as mouse moves) or tap shows the tooltip (016 US4).
+      triggerOn: 'mousemove|click' as const,
       confine: true,
       backgroundColor: theme.tooltipBackground,
       borderColor: theme.tooltipBorder,

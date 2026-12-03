@@ -72,7 +72,13 @@ const tooltip = (point: Point) =>
         </template>
         <PeriodTabs v-model="period" class="mb-3" />
         <ClientOnly>
-          <VisXYContainer v-if="points.length > 0" :data="points" :height="220" class="chart">
+          <VisXYContainer
+            v-if="points.length > 0"
+            v-chart-touch
+            :data="points"
+            :height="220"
+            class="chart"
+          >
             <VisLine :x="x" :y="y" color="var(--color-emerald-500)" :line-width="2" />
             <VisAxis
               type="x"
