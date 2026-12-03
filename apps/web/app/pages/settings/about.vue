@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { AboutDto } from '@finance/shared'
 
-/** Settings › Über die App (014 US4): version, database size, last fetch per source. */
+/** Settings › Über die App (014 US4): version, updates (016), database size, last fetch per source. */
 const { t } = useI18n()
 useHead({ title: t('settings.about') })
 const { data } = await useApi<AboutDto>('/api/about')
+const onUpdateChanged = (update: AboutDto['update']) => {
+  if (data.value) data.value = { ...data.value, update }
+}
 
 const size = computed(() => {
   const bytes = data.value?.databaseBytes ?? 0
@@ -29,6 +32,7 @@ const when = (iso: string | null) => (iso ? formatDateTime(iso) : t('settings.ab
         <dd data-testid="about-size">{{ size }}</dd>
       </dl>
     </UCard>
+    <UpdateCard v-if="data" :update="data.update" @changed="onUpdateChanged" />
     <UCard v-if="data">
       <template #header>
         <h2 class="font-semibold">{{ t('settings.aboutPage.sources') }}</h2>

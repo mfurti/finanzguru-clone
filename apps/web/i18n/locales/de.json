@@ -1172,5 +1172,29 @@
   "appUpdate": {
     "available": "Neue Version verfügbar",
     "reload": "Neu laden"
+  },
+  "updateCheck": {
+    "title": "Updates",
+    "running": "Installierte Version",
+    "latest": "Neueste Version",
+    "published": "veröffentlicht am {date}",
+    "whatsNew": "Was ist neu",
+    "lastCheck": "Zuletzt geprüft",
+    "never": "noch nie",
+    "checkNow": "Jetzt prüfen",
+    "toggle": "Täglich nach Updates suchen",
+    "howTo": "Das Update installierst du selbst auf dem Server (Runbook: deploy/README.md, Abschnitt Update). Die App aktualisiert sich nie selbst.",
+    "failed": "Prüfung nicht möglich.",
+    "failedSince": "Prüfung nicht möglich, zuletzt erfolgreich am {date}.",
+    "hint": "Version {version} ist verfügbar.",
+    "details": "Details",
+    "dismiss": "Hinweis ausblenden",
+    "status": {
+      "off": "Update-Prüfung ausgeschaltet",
+      "unknown": "Noch nicht geprüft",
+      "development": "Entwicklungsversion",
+      "available": "Update verfügbar",
+      "current": "Aktuell"
+    }
   }
 }
