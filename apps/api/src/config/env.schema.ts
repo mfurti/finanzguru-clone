@@ -50,6 +50,11 @@ export const envSchema = z.object({
     .transform((value) => value === 'true'),
   /** Proxies in front of the API whose forwarded client address is trusted (015); 0 = none. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  /** Public repository whose latest release the update check reads (016 US3). */
+  UPDATE_CHECK_REPOSITORY: z
+    .string()
+    .regex(/^[\w-]+\/[\w.-]+$/, 'owner/name')
+    .default('mfurti/finanzguru-clone'),
   /** Login attempts per minute and client IP. */
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(5),
 })
