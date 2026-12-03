@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konzept 018 – Analyse (Konten)</title>
+<style>
+  :root {
+    --page: #f4f4f5; --card: #ffffff; --card-hover: #fafafa; --text: #18181b; --muted: #71717a;
+    --border: #e4e4e7; --primary: #4f46e5; --primary-soft: #eef2ff; --income: #059669;
+    --expense: #e11d48; --warn: #d97706; --elevated: #f4f4f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #09090b; --card: #18181b; --card-hover: #1f1f23; --text: #fafafa; --muted: #a1a1aa;
+      --border: #27272a; --primary: #818cf8; --primary-soft: #1e1b4b; --income: #34d399;
+      --expense: #fb7185; --warn: #fbbf24; --elevated: #27272a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 12px; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .card { background: var(--card); border-radius: 16px; padding: 20px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .pill.warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .pill.ok { background: color-mix(in srgb, var(--income) 15%, transparent); color: var(--income); }
+  .pill.gray { background: var(--elevated); color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pos { color: var(--income); } .neg { color: var(--expense); }
+
+  /* App frame mock */
+  .frame { border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--page); }
+  .topbar { display: flex; align-items: center; gap: 4px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .logo { font-weight: 700; margin-right: 16px; white-space: nowrap; }
+  .tab { padding: 6px 12px; border-radius: 8px; color: var(--muted); white-space: nowrap; font-size: 14px; position: relative; }
+  .tab.active { color: var(--text); background: var(--elevated); font-weight: 600; }
+  .tab .new { position: absolute; top: -6px; right: -4px; font-size: 10px; background: var(--primary); color: #fff; border-radius: 6px; padding: 0 5px; }
+  .body { display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 16px; }
+  .side { display: flex; flex-direction: column; gap: 2px; }
+  .side button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); }
+  .side button:hover { background: var(--card-hover); color: var(--text); }
+  .side button.on { background: var(--card); color: var(--text); font-weight: 600; }
+  .side .dd { display: none; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--elevated); font-size: 13px; border: 0; color: var(--text); }
+  .seg { display: inline-flex; background: var(--elevated); border-radius: 8px; padding: 2px; }
+  .seg span { padding: 4px 10px; border-radius: 6px; font-size: 13px; color: var(--muted); }
+  .seg span.on { background: var(--card); color: var(--text); font-weight: 600; }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .delta { font-size: 13px; }
+  .view { display: none; }
+  .view.on { display: block; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+  .bar-row .track { flex: 1; height: 8px; border-radius: 4px; background: var(--elevated); overflow: hidden; }
+  .bar-row .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .note { border-left: 3px solid var(--primary); padding: 8px 12px; background: var(--card); border-radius: 0 10px 10px 0; font-size: 14px; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .check-demo label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background-color .15s; }
+  .check-demo.after label:hover { background: var(--card-hover); }
+  .check-demo.after label:hover .box { box-shadow: 0 0 0 3px var(--primary-soft); border-color: var(--primary); }
+  .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border); display: inline-block; transition: box-shadow .15s, border-color .15s; }
+  .box.on { background: var(--primary); border-color: var(--primary); }
+  .q { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .q:last-child { border-bottom: 0; }
+  @media (max-width: 760px) {
+    .body { grid-template-columns: 1fr; }
+    .side button { display: none; }
+    .side .dd { display: block; }
+    .side select { width: 100%; padding: 8px; border-radius: 8px; border: 0; background: var(--card); color: var(--text); font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">Konzept · Feature 018 · Entwurf</span>
+  <h1>Analyse – Auswertung deiner Konten</h1>
+  <p class="muted">Neuer Hauptreiter zwischen Übersicht und Investments. Er zeigt für Girokonto, Tagesgeld und Kreditkarte, was Investments für den Broker zeigt. Alle Beträge sind Beispielwerte.</p>
+
+  <h2>Abgrenzung</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Analyse <span class="pill">neu</span></h3><p class="small muted">Konten und ihre Entwicklung über viele Monate: Kontostand, Geldfluss, Prognose, Verträge, Gegenparteien, Zinsen und Gebühren.</p></div>
+    <div class="card"><h3>Budget › Analyse</h3><p class="small muted">Bleibt unverändert: Kategorien sowie Plan und Ist für einen Zeitraum, dazu Sankey und Budgets.</p></div>
+    <div class="card"><h3>Investments</h3><p class="small muted">Nur Depots. Eine Sparrate ins Depot erscheint in Analyse als „gespart“, nicht als Ausgabe.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Umbuchungen zwischen eigenen Konten zählen nie als Einnahme oder Ausgabe.</p>
+
+  <h2>So sieht der Reiter aus</h2>
+  <p class="small muted">Klick links auf die Ansichten (neu: „Prognose“). Unter 760 px wird die Seitenleiste zum Dropdown, wie bei Investments.</p>
+  <div class="frame">
+    <div class="topbar">
+      <span class="logo">Vermögenskompass</span>
+      <span class="tab">Übersicht</span>
+      <span class="tab active">Analyse<span class="new">neu</span></span>
+      <span class="tab">Investments</span>
+      <span class="tab">Budget</span>
+      <span class="tab">Versicherung</span>
+    </div>
+    <div class="body">
+      <nav class="side" id="side">
+        <button data-v="overview" class="on">Überblick</button>
+        <button data-v="flow">Geldfluss</button>
+        <button data-v="forecast">Prognose</button>
+        <button data-v="fixed">Verträge</button>
+        <button data-v="parties">Gegenparteien</button>
+        <button data-v="fees">Zinsen &amp; Gebühren</button>
+        <div class="dd"><select id="dd">
+          <option value="overview">Überblick</option><option value="flow">Geldfluss</option><option value="forecast">Prognose</option>
+          <option value="fixed">Verträge</option><option value="parties">Gegenparteien</option>
+          <option value="fees">Zinsen &amp; Gebühren</option>
+        </select></div>
+      </nav>
+      <main>
+        <div class="toolbar">
+          <button class="btn">▾ Alle Konten (3)</button>
+          <div class="seg"><span>6M</span><span class="on">1J</span><span>3J</span><span>Max</span></div>
+        </div>
+
+        <!-- Überblick -->
+        <section class="view on" data-view="overview">
+          <div class="grid g3" style="margin-bottom:16px">
+            <div class="card kpi"><div class="label">Kontostand gesamt</div><div class="value">8.420,15 €</div><div class="delta pos">+1.240,30 € in 12 Monaten</div></div>
+            <div class="card kpi"><div class="label">Ø Einnahmen / Monat</div><div class="value pos">1.180,00 €</div><div class="delta muted">letzte 12 Monate</div></div>
+            <div class="card kpi"><div class="label">Ø Ausgaben / Monat</div><div class="value neg">1.076,64 €</div><div class="delta muted">ohne Umbuchungen</div></div>
+            <div class="card kpi"><div class="label">Sparquote</div><div class="value">8,8 %</div><div class="delta muted">inkl. Sparrate ins Depot</div></div>
+            <div class="card kpi"><div class="label">Notgroschen</div><div class="value">7,8 Monate</div><div class="delta muted">Kontostand ÷ Ø Ausgaben</div></div>
+            <div class="card kpi"><div class="label">Erwartet am Monatsende</div><div class="value">3.230,24 €</div><div class="delta pos">Überschuss Dezember +186,80 € (Prognose)</div></div>
+          </div>
+          <div class="grid g2">
+            <div class="card">
+              <h3>Kontostand</h3>
+              <svg id="balance" viewBox="0 0 520 200" width="100%" role="img" aria-label="Verlauf Kontostand"></svg>
+              <div class="legend"><span><i style="background:var(--primary)"></i>Summe</span><span><i style="background:var(--income)"></i>Tagesgeld</span><span><i style="background:var(--warn)"></i>Girokonto</span></div>
+            </div>
+            <div class="card">
+              <h3>Aufteilung nach Konto</h3>
+              <div class="bar-row"><span style="width:110px">Tagesgeld</span><div class="track"><div class="fill" style="width:62%;background:var(--income)"></div></div><span class="num">5.220,00 €</span></div>
+              <div class="bar-row"><span style="width:110px">Girokonto</span><div class="track"><div class="fill" style="width:36%;background:var(--warn)"></div></div><span class="num">3.030,15 €</span></div>
+              <div class="bar-row"><span style="width:110px">Kreditkarte</span><div class="track"><div class="fill" style="width:2%;background:var(--expense)"></div></div><span class="num">170,00 €</span></div>
+              <p class="small muted" style="margin-top:12px">Ein Klick auf ein Konto setzt den Kontofilter.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Geldfluss -->
+        <section class="view" data-view="flow">
+          <div class="card" style="margin-bottom:16px">
+            <h3>Einnahmen und Ausgaben pro Monat</h3>
+            <svg id="flow" viewBox="0 0 560 220" width="100%" role="img" aria-label="Einnahmen und Ausgaben pro Monat"></svg>
+            <div class="legend"><span><i style="background:var(--income)"></i>Einnahmen</span><span><i style="background:var(--expense)"></i>Ausgaben</span><span><i style="background:var(--primary)"></i>Saldo</span></div>
+          </div>
+          <div class="card">
+            <h3>Monate</h3>
+            <table>
+              <thead><tr><th>Monat</th><th class="num">Einnahmen</th><th class="num">Ausgaben</th><th class="num">Saldo</th><th class="num">Sparquote</th><th class="num">ggü. Vorjahr</th></tr></thead>
+              <tbody id="flowTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Prognose -->
+        <section class="view" data-view="forecast">
+          <div class="toolbar" style="margin-bottom:12px">
+            <div class="seg"><span class="on">Dieser Monat</span><span>Dieses Jahr</span></div>
+            <span class="small muted">Stand 04.12.2026 · Girokonto + Kreditkarte</span>
+          </div>
+          <div class="grid g3" style="margin-bottom:16px">
+            <div class="card kpi"><div class="label">Kontostand heute</div><div class="value">3.200,15 €</div><div class="delta muted">Girokonto + Kreditkarte</div></div>
+            <div class="card kpi"><div class="label">Erwartet am 31.12.</div><div class="value">3.230,24 €</div><div class="delta muted">Spanne 3.090 € – 3.370 €</div></div>
+            <div class="card kpi"><div class="label">Erwarteter Überschuss Dezember</div><div class="value pos">+186,80 €</div><div class="delta muted">Sparquote 15,6 %</div></div>
+          </div>
+          <div class="grid" style="margin-bottom:16px">
+            <div class="card" style="overflow-x:auto">
+              <h3>Einnahmen-Überschuss-Rechnung Dezember</h3>
+              <table>
+                <thead><tr><th></th><th class="num">Ist bis heute</th><th class="num">noch erwartet</th><th class="num">Monat</th></tr></thead>
+                <tbody>
+                  <tr><td>Eltern</td><td class="num pos">+600,00 €</td><td class="num muted">–</td><td class="num pos">+600,00 €</td></tr>
+                  <tr><td>Werkstudentenjob</td><td class="num muted">–</td><td class="num pos">+520,00 € <span class="pill gray">ca. 28.12.</span></td><td class="num pos">+520,00 €</td></tr>
+                  <tr><td>Oma</td><td class="num muted">–</td><td class="num pos">+80,00 € <span class="pill gray">Weihnachten</span></td><td class="num pos">+80,00 €</td></tr>
+                  <tr><td><strong>Einnahmen</strong></td><td class="num pos"><strong>+600,00 €</strong></td><td class="num pos"><strong>+600,00 €</strong></td><td class="num pos"><strong>+1.200,00 €</strong></td></tr>
+                  <tr><td>Verträge (Fixkosten)</td><td class="num neg">−434,99 €</td><td class="num neg">−177,41 €</td><td class="num neg">−612,40 €</td></tr>
+                  <tr><td>Variable Ausgaben</td><td class="num neg">−58,30 €</td><td class="num neg">−342,50 €</td><td class="num neg">−400,80 €</td></tr>
+                  <tr><td><strong>Ausgaben</strong></td><td class="num neg"><strong>−493,29 €</strong></td><td class="num neg"><strong>−519,91 €</strong></td><td class="num neg"><strong>−1.013,20 €</strong></td></tr>
+                  <tr><td><strong>Überschuss</strong></td><td class="num pos"><strong>+106,71 €</strong></td><td class="num pos"><strong>+80,09 €</strong></td><td class="num pos"><strong>+186,80 €</strong></td></tr>
+                </tbody>
+              </table>
+              <p class="small muted" style="margin-top:12px">Die Sparrate ins Depot (50,00 € am 15.12.) steht als eigene Zeile unter dem Überschuss: Sie mindert den Kontostand, ist aber keine Ausgabe.</p>
+            </div>
+            <div class="card">
+              <h3>Kontostand bis Monatsende</h3>
+              <svg id="forecast" viewBox="0 0 520 220" width="100%" role="img" aria-label="Prognose Kontostand bis Monatsende"></svg>
+              <div class="legend"><span><i style="background:var(--primary)"></i>Ist</span><span><i style="background:var(--primary);opacity:.45"></i>erwartet</span><span><i style="background:var(--primary);opacity:.15"></i>Spanne</span><span><i style="background:var(--expense)"></i>tiefster Stand</span></div>
+              <p class="small muted" style="margin-top:8px">Tiefster erwarteter Stand: 2.880,51 € am 27.12., vor dem Gehalt. Wird er unter einen Grenzwert (z. B. 200 €) fallen, erscheint ein Hinweis.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>So wird gerechnet</h3>
+            <table>
+              <tbody>
+                <tr><td style="width:34%"><strong>Erwartete Einnahmen</strong></td><td class="small">Wiederkehrende Einnahmen (Eltern, Gehalt), die in diesem Monat noch nicht eingegangen sind, mit dem üblichen Tag. Einmalige Beträge (z. B. Weihnachtsgeld von Oma) kannst du selbst als „erwartet“ eintragen.</td></tr>
+                <tr><td><strong>Erwartete Fixkosten</strong></td><td class="small">Aktive Verträge aus der Ansicht „Verträge“ (inkl. Versicherungen), die in diesem Monat noch nicht abgebucht wurden, mit ihrem erwarteten Datum.</td></tr>
+                <tr><td><strong>Erwartete variable Ausgaben</strong></td><td class="small">Ø variable Ausgaben pro Tag der letzten 3 Monate × verbleibende Tage. Die Spanne nimmt den ruhigsten und den teuersten dieser 3 Monate.</td></tr>
+                <tr><td><strong>Erwarteter Kontostand</strong></td><td class="small">Heutiger Kontostand + erwartete Einnahmen − erwartete Fixkosten − erwartete variable Ausgaben − geplante Sparraten. Umbuchungen zwischen eigenen Konten heben sich auf.</td></tr>
+                <tr><td><strong>Jahresansicht</strong></td><td class="small">Dieselbe Rechnung bis 31.12. bzw. für das laufende Jahr: Ist-Monate plus Prognose für die restlichen Monate. Am Ende steht der erwartete Jahresüberschuss.</td></tr>
+              </tbody>
+            </table>
+            <p class="small muted" style="margin-top:12px">Die Prognose ist eine Schätzung aus deinen bisherigen Buchungen, kein Versprechen. Sie wird bei jeder neuen Buchung neu berechnet.</p>
+          </div>
+        </section>
+
+        <!-- Verträge -->
+        <section class="view" data-view="fixed">
+          <div class="toolbar" style="margin-bottom:12px">
+            <div class="seg"><span class="on">Aktiv (9)</span><span>Gekündigt (2)</span><span>Vorschläge (3)</span></div>
+            <button class="btn">＋ Vertrag anlegen</button>
+          </div>
+          <div class="grid g3" style="margin-bottom:16px">
+            <div class="card kpi"><div class="label">Verträge pro Monat</div><div class="value">612,40 €</div><div class="delta muted">7.348,80 € pro Jahr</div></div>
+            <div class="card kpi"><div class="label">Anteil an Einnahmen</div><div class="value">52 %</div></div>
+            <div class="card kpi"><div class="label">Kündbar in den nächsten 60 Tagen</div><div class="value">2</div><div class="delta" style="color:var(--warn)">Mobilfunk bis 31.01.</div></div>
+          </div>
+          <div class="grid g2" style="margin-bottom:16px">
+            <div class="card">
+              <h3>Nach Bereich</h3>
+              <div class="bar-row"><span style="width:150px">Wohnen</span><div class="track"><div class="fill" style="width:69%"></div></div><span class="num">420,00 €</span></div>
+              <div class="bar-row"><span style="width:150px">Bildung</span><div class="track"><div class="fill" style="width:9%"></div></div><span class="num">53,33 €</span></div>
+              <div class="bar-row"><span style="width:150px">Sport &amp; Freizeit</span><div class="track"><div class="fill" style="width:5%"></div></div><span class="num">29,90 €</span></div>
+              <div class="bar-row"><span style="width:150px">Mobilfunk &amp; Internet</span><div class="track"><div class="fill" style="width:4%"></div></div><span class="num">24,98 €</span></div>
+              <div class="bar-row"><span style="width:150px">Streaming &amp; Abos</span><div class="track"><div class="fill" style="width:4%"></div></div><span class="num">23,98 €</span></div>
+              <div class="bar-row"><span style="width:150px">Versicherungen</span><div class="track"><div class="fill" style="width:9%"></div></div><span class="num">60,21 €</span></div>
+              <p class="small muted" style="margin-top:10px">Beträge auf den Monat umgerechnet.</p>
+            </div>
+            <div class="card">
+              <h3>Vorschläge aus deinen Buchungen</h3>
+              <table><tbody>
+                <tr><td>Musik-Abo<br><span class="small muted">monatlich · 9,99 € · seit 5 Monaten</span></td><td class="num"><button class="btn">Als Vertrag anlegen</button></td></tr>
+                <tr><td>Cloud-Speicher<br><span class="small muted">jährlich · 29,99 € · 2-mal</span></td><td class="num"><button class="btn">Als Vertrag anlegen</button></td></tr>
+                <tr><td>Bäckerei<br><span class="small muted">unregelmäßig · ähnliche Beträge</span></td><td class="num"><button class="btn">Ignorieren</button></td></tr>
+              </tbody></table>
+              <p class="small muted" style="margin-top:10px">Ein Vorschlag erscheint, wenn derselbe Empfänger mindestens 3-mal im gleichen Rhythmus abbucht und die Beträge höchstens 10 % auseinanderliegen. Die Erkennung von Versicherungsbeiträgen gibt es schon; sie wird dafür verallgemeinert.</p>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:16px;overflow-x:auto">
+            <h3>Aktive Verträge</h3>
+            <table>
+              <thead><tr><th>Vertrag</th><th>Bereich</th><th>Rhythmus</th><th class="num">Betrag</th><th class="num">pro Monat</th><th>Nächste Zahlung</th><th>Kündbar bis</th></tr></thead>
+              <tbody>
+                <tr><td>Miete WG</td><td>Wohnen</td><td>monatlich</td><td class="num">420,00 €</td><td class="num">420,00 €</td><td>01.01.</td><td class="muted">unbefristet</td></tr>
+                <tr><td>Mobilfunk <span class="pill warn">teurer</span></td><td>Mobilfunk &amp; Internet</td><td>monatlich</td><td class="num">14,99 €</td><td class="num">14,99 €</td><td>15.12.</td><td style="color:var(--warn)">31.01.2027</td></tr>
+                <tr><td>Internet-Anteil WG</td><td>Mobilfunk &amp; Internet</td><td>monatlich</td><td class="num">9,99 €</td><td class="num">9,99 €</td><td>03.01.</td><td class="muted">monatlich kündbar</td></tr>
+                <tr><td>Streaming</td><td>Streaming &amp; Abos</td><td>monatlich</td><td class="num">13,99 €</td><td class="num">13,99 €</td><td>22.12.</td><td class="muted">monatlich kündbar</td></tr>
+                <tr><td>Fitnessstudio</td><td>Sport &amp; Freizeit</td><td>monatlich</td><td class="num">29,90 €</td><td class="num">29,90 €</td><td>01.01.</td><td style="color:var(--warn)">28.02.2027</td></tr>
+                <tr><td>Semesterbeitrag</td><td>Bildung</td><td>halbjährlich</td><td class="num">320,00 €</td><td class="num">53,33 €</td><td>15.02.</td><td class="muted">–</td></tr>
+                <tr><td>Haftpflicht <span class="pill gray">aus Versicherung</span></td><td>Versicherungen</td><td>jährlich</td><td class="num">58,20 €</td><td class="num">4,85 €</td><td>01.03.</td><td class="muted">01.12.2027</td></tr>
+              </tbody>
+            </table>
+            <p class="small muted" style="margin-top:12px">Versicherungen pflegst du weiter unter „Versicherung“. Hier erscheinen sie automatisch mit, damit die Summe stimmt; ein Klick öffnet den Versicherungsvertrag.</p>
+          </div>
+          <div class="grid g2">
+            <div class="card">
+              <h3>Vertrag „Mobilfunk“ (Detail)</h3>
+              <table><tbody>
+                <tr><td class="muted">Anbieter / Empfänger</td><td>Mobilfunk GmbH</td></tr>
+                <tr><td class="muted">Bereich · Kategorie</td><td>Mobilfunk &amp; Internet · Handy</td></tr>
+                <tr><td class="muted">Betrag · Rhythmus</td><td>14,99 € monatlich, vom Girokonto</td></tr>
+                <tr><td class="muted">Beginn · Mindestlaufzeit</td><td>01.02.2025 · 24 Monate</td></tr>
+                <tr><td class="muted">Kündigungsfrist</td><td>1 Monat zum Laufzeitende</td></tr>
+                <tr><td class="muted">Verlängerung</td><td>danach monatlich kündbar</td></tr>
+                <tr><td class="muted">Kündbar bis</td><td style="color:var(--warn)">31.01.2027 · Erinnerung 14 Tage vorher</td></tr>
+                <tr><td class="muted">Vertragsnummer · Notiz</td><td>optional</td></tr>
+              </tbody></table>
+            </div>
+            <div class="card">
+              <h3>Zahlungen dieses Vertrags</h3>
+              <table><tbody>
+                <tr><td>15.11.2026</td><td class="num neg">−14,99 €</td></tr>
+                <tr><td>15.10.2026</td><td class="num neg">−14,99 €</td></tr>
+                <tr><td>15.09.2026</td><td class="num neg">−12,99 €</td></tr>
+                <tr><td>15.08.2026</td><td class="num neg">−12,99 €</td></tr>
+              </tbody></table>
+              <p class="small muted" style="margin-top:10px">Buchungen werden über Empfänger und Betrag zugeordnet; du kannst eine Zuordnung lösen. Ändert sich der Betrag, zeigt der Vertrag „teurer“ oder „günstiger“ mit Datum.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn">Bearbeiten</button><button class="btn">Als gekündigt markieren</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gegenparteien -->
+        <section class="view" data-view="parties">
+          <div class="grid g2">
+            <div class="card">
+              <h3>Wohin geht das Geld?</h3>
+              <table>
+                <thead><tr><th>Empfänger</th><th class="num">Anzahl</th><th class="num">Ø</th><th class="num">Summe</th></tr></thead>
+                <tbody>
+                  <tr><td>Miete WG</td><td class="num">12</td><td class="num">420,00 €</td><td class="num neg">−5.040,00 €</td></tr>
+                  <tr><td>Supermarkt A</td><td class="num">58</td><td class="num">23,10 €</td><td class="num neg">−1.339,80 €</td></tr>
+                  <tr><td>Mensa</td><td class="num">96</td><td class="num">4,20 €</td><td class="num neg">−403,20 €</td></tr>
+                  <tr><td>Fitnessstudio</td><td class="num">12</td><td class="num">29,90 €</td><td class="num neg">−358,80 €</td></tr>
+                  <tr><td>Online-Shop</td><td class="num">9</td><td class="num">31,45 €</td><td class="num neg">−283,05 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Woher kommt das Geld?</h3>
+              <table>
+                <thead><tr><th>Zahler</th><th class="num">Anzahl</th><th class="num">Ø</th><th class="num">Summe</th></tr></thead>
+                <tbody>
+                  <tr><td>Eltern</td><td class="num">12</td><td class="num">600,00 €</td><td class="num pos">+7.200,00 €</td></tr>
+                  <tr><td>Werkstudentenjob</td><td class="num">12</td><td class="num">520,00 €</td><td class="num pos">+6.240,00 €</td></tr>
+                  <tr><td>Oma</td><td class="num">4</td><td class="num">50,00 €</td><td class="num pos">+200,00 €</td></tr>
+                  <tr><td>Zinsen Tagesgeld</td><td class="num">12</td><td class="num">8,70 €</td><td class="num pos">+104,40 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top:12px">Ein Klick auf eine Zeile öffnet Übersicht › Transaktionen, gefiltert nach dieser Gegenpartei und dem Zeitraum.</p>
+        </section>
+
+        <!-- Zinsen & Gebühren -->
+        <section class="view" data-view="fees">
+          <div class="card">
+            <h3>Pro Jahr</h3>
+            <table>
+              <thead><tr><th>Jahr</th><th class="num">Zinserträge</th><th class="num">Kontoführung</th><th class="num">Dispo-/Kreditzinsen</th><th class="num">Netto</th></tr></thead>
+              <tbody>
+                <tr><td>2026</td><td class="num pos">+104,40 €</td><td class="num neg">−0,00 €</td><td class="num neg">−0,00 €</td><td class="num pos">+104,40 €</td></tr>
+                <tr><td>2025</td><td class="num pos">+131,90 €</td><td class="num neg">−35,40 €</td><td class="num neg">−4,12 €</td><td class="num pos">+92,38 €</td></tr>
+                <tr><td>2024</td><td class="num pos">+88,10 €</td><td class="num neg">−35,40 €</td><td class="num neg">−0,00 €</td><td class="num pos">+52,70 €</td></tr>
+              </tbody>
+            </table>
+            <p class="small muted" style="margin-top:12px">Grundlage sind die Kategorien „Zinsen“, „Kontoführung“ und „Dispozinsen“. Ein Konto mit Gebühren wird markiert.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <h2>Weitere Punkte in 018</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Investments › Buchungen in einer Karte</h3>
+      <p class="small muted">Vorher: Der Filter-Knopf steht über der Karte, und die Seite scrollt bis zum Seitenwechsel.</p>
+      <p class="small muted">Nachher:</p>
+      <ul class="small" style="margin:0;padding-left:18px">
+        <li>Der Filter sitzt im Kartenkopf neben dem Titel.</li>
+        <li>Die Karte ist so hoch wie der Bildschirm.</li>
+        <li>Die Tabelle scrollt innerhalb der Karte, der Tabellenkopf bleibt stehen.</li>
+        <li>Der Seitenwechsel bleibt unten in der Karte sichtbar.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Kästchen mit Hover</h3>
+      <p class="small muted">Fahr mit der Maus darüber: links ist es so wie heute, rechts mit leichtem Hintergrund und einem Rand um das Kästchen.</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="check-demo"><div class="small muted">heute</div>
+          <label><span class="box on"></span>Girokonto</label><label><span class="box"></span>Tagesgeld</label></div>
+        <div class="check-demo after"><div class="small muted">neu</div>
+          <label><span class="box on"></span>Girokonto</label><label><span class="box"></span>Tagesgeld</label></div>
+      </div>
+      <p class="small muted" style="margin-top:8px">Das gilt überall: Kontofilter, Spaltenauswahl, Dashboard anpassen, Buchungsliste und Kategorie-Fenster.</p>
+    </div>
+  </div>
+
+  <h2>Budget: Kategorien und Budgets zusammenlegen</h2>
+  <p class="small muted">Heute zeigt Budget › Analyse die Kategorien mit ihren Ausgaben, und Budget › Budgets zeigt dieselben Kategorien noch einmal mit Budget. Vorschlag: eine gemeinsame Liste. Sankey bleibt im Budget.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Navigation Budget</h3>
+      <table><thead><tr><th>heute</th><th>neu</th></tr></thead><tbody>
+        <tr><td>Analyse</td><td><strong>Kategorien &amp; Budgets</strong> (Balken, Kacheln, eine Liste)</td></tr>
+        <tr><td>Sankey</td><td>Sankey (unverändert)</td></tr>
+        <tr><td>Budgets</td><td class="muted">entfällt, steckt in der Liste; das Diagramm „Budget vs. Ausgaben“ wird eine Karte darin</td></tr>
+      </tbody></table>
+      <p class="small muted" style="margin-top:10px">Alte Links auf /budget/budgets leiten auf die neue Liste weiter.</p>
+    </div>
+    <div class="card">
+      <h3>Kategorien &amp; Budgets · Dezember 2026</h3>
+      <table>
+        <thead><tr><th>Kategorie</th><th class="num">Ausgaben</th><th style="width:38%">Budget</th></tr></thead>
+        <tbody>
+          <tr><td>Wohnen</td><td class="num">420,00 €</td><td><div class="bar-row" style="margin:0"><div class="track"><div class="fill" style="width:100%"></div></div><span class="small muted">420 / 420 €</span></div></td></tr>
+          <tr><td>Lebensmittel</td><td class="num">186,40 €</td><td><div class="bar-row" style="margin:0"><div class="track"><div class="fill" style="width:75%"></div></div><span class="small muted">186 / 250 €</span></div></td></tr>
+          <tr><td>Freizeit</td><td class="num">94,10 €</td><td><div class="bar-row" style="margin:0"><div class="track"><div class="fill" style="width:100%;background:var(--expense)"></div></div><span class="small neg">94 / 80 €</span></div></td></tr>
+          <tr><td>Mobilität</td><td class="num">49,00 €</td><td><span class="small" style="color:var(--primary)">＋ Budget festlegen</span></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:10px">Ohne Budget steht „＋ Budget festlegen“ direkt in der Zeile. Ein Klick auf die Kategorie öffnet wie bisher die Kategorie-Details.</p>
+    </div>
+  </div>
+
+  <h2>Daten</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Baustein</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Kontostände, Buchungen, Kategorien, Kontofilter</td><td><span class="pill ok">vorhanden</span></td></tr>
+        <tr><td>Monatsreihen über mehrere Jahre (Einnahmen, Ausgaben, Saldo, Kontostand)</td><td><span class="pill">neu, nur Berechnung</span></td></tr>
+        <tr><td>Erkennung wiederkehrender Zahlungen (aus der Versicherungs-Erkennung verallgemeinert)</td><td><span class="pill">ausbauen</span></td></tr>
+        <tr><td>Prognose: erwartete Einnahmen, Fixkosten und variable Ausgaben bis Monats- bzw. Jahresende</td><td><span class="pill">neu, nur Berechnung</span></td></tr>
+        <tr><td>Von dir eingetragene einmalige erwartete Beträge (z. B. Weihnachtsgeld)</td><td><span class="pill warn">neue Tabelle</span></td></tr>
+        <tr><td>Zusammenfassung nach Gegenpartei</td><td><span class="pill">neu, nur Berechnung</span></td></tr>
+        <tr><td>Verträge mit Bereich, Laufzeit, Kündigungsfrist und Erinnerung; zugeordnete Buchungen; ignorierte Vorschläge</td><td><span class="pill warn">neue Tabellen</span></td></tr>
+        <tr><td>Versicherungen (bestehend) erscheinen in den Verträgen mit</td><td><span class="pill ok">vorhanden</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Entscheidungen</h2>
+  <div class="card">
+    <div class="q"><strong>1. Umfang</strong><span class="small muted">Alles in 018: Analyse mit sechs Ansichten, Verträge, Zusammenlegung im Budget, Investments › Buchungen in einer Karte und Hover für Kästchen.</span></div>
+    <div class="q"><strong>2. Verträge</strong><span class="small muted">Eigene Verträge wie bei Finanzguru: anlegen, aus Vorschlägen übernehmen, Laufzeit, Kündigungsfrist und Erinnerung. Versicherungen bleiben unter „Versicherung“ und erscheinen hier automatisch mit.</span></div>
+    <div class="q"><strong>3. Budget</strong><span class="small muted">Sankey bleibt im Budget. Analyse und Budgets werden zu „Kategorien &amp; Budgets“ zusammengelegt.</span></div>
+  </div>
+</div>
+
+<script>
+  // View switching (sidebar + phone dropdown).
+  const show = (v) => {
+    document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.dataset.view === v))
+    document.querySelectorAll('#side button').forEach((b) => b.classList.toggle('on', b.dataset.v === v))
+    document.getElementById('dd').value = v
+  }
+  document.querySelectorAll('#side button').forEach((b) => b.addEventListener('click', () => show(b.dataset.v)))
+  document.getElementById('dd').addEventListener('change', (e) => show(e.target.value))
+
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const NS = 'http://www.w3.org/2000/svg'
+  const el = (tag, attrs, parent) => {
+    const node = document.createElementNS(NS, tag)
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+    parent.appendChild(node)
+    return node
+  }
+  const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+  const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
+
+  // Balance lines (example values).
+  const tagesgeld = [4600, 4650, 4700, 4720, 4800, 4850, 4900, 4950, 5000, 5100, 5150, 5220]
+  const giro = [2580, 2710, 2490, 2860, 2620, 2900, 2750, 3120, 2810, 2950, 3240, 3030]
+  const sum = tagesgeld.map((v, i) => v + giro[i])
+  const svgB = document.getElementById('balance')
+  const W = 520, H = 200, P = 30
+  const max = 9000
+  const x = (i) => P + (i * (W - P - 10)) / 11
+  const y = (v) => H - 24 - (v / max) * (H - 40)
+  for (const g of [0, 3000, 6000, 9000]) {
+    el('line', { x1: P, x2: W - 10, y1: y(g), y2: y(g), stroke: css('--border') }, svgB)
+    el('text', { x: 0, y: y(g) + 4 }, svgB).textContent = g / 1000 + 'k'
+  }
+  months.forEach((m, i) => { if (i % 2 === 0) el('text', { x: x(i) - 8, y: H - 6 }, svgB).textContent = m })
+  const line = (data, color, width) =>
+    el('polyline', { points: data.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linejoin': 'round' }, svgB)
+  line(giro, css('--warn'), 2)
+  line(tagesgeld, css('--income'), 2)
+  line(sum, css('--primary'), 3)
+
+  // Monthly income / expenses (example values).
+  const inc = [1150, 1150, 1170, 1150, 1200, 1150, 1170, 1150, 1250, 1170, 1200, 1250]
+  const exp = [1020, 1310, 980, 1060, 1190, 900, 1100, 870, 1240, 1030, 960, 1260]
+  const svgF = document.getElementById('flow')
+  const FW = 560, FH = 220, FP = 34, fmax = 1400
+  const fmin = -400
+  const fy = (v) => FH - 24 - ((v - fmin) / (fmax - fmin)) * (FH - 40)
+  const step = (FW - FP - 10) / 12
+  for (const g of [-400, 0, 500, 1000]) {
+    el('line', { x1: FP, x2: FW - 10, y1: fy(g), y2: fy(g), stroke: css('--border'), 'stroke-width': g === 0 ? 1.5 : 1 }, svgF)
+    el('text', { x: 0, y: fy(g) + 4 }, svgF).textContent = g
+  }
+  months.forEach((m, i) => {
+    const bx = FP + i * step + 4
+    el('rect', { x: bx, y: fy(inc[i]), width: step / 2 - 5, height: fy(0) - fy(inc[i]), rx: 3, fill: css('--income') }, svgF)
+    el('rect', { x: bx + step / 2 - 3, y: fy(exp[i]), width: step / 2 - 5, height: fy(0) - fy(exp[i]), rx: 3, fill: css('--expense') }, svgF)
+    el('text', { x: bx + 2, y: FH - 6 }, svgF).textContent = m
+  })
+  el('polyline', {
+    points: months.map((_, i) => `${FP + i * step + step / 2},${fy(inc[i] - exp[i])}`).join(' '),
+    fill: 'none', stroke: css('--primary'), 'stroke-width': 2.5,
+  }, svgF)
+
+  // Forecast for December (example values): actual up to day 4, then expected.
+  const svgP = document.getElementById('forecast')
+  const PW = 520, PH = 220, PP = 40, pmin = 2500, pmax = 3700
+  const px = (d) => PP + ((d - 1) * (PW - PP - 10)) / 30
+  const py = (v) => PH - 24 - ((v - pmin) / (pmax - pmin)) * (PH - 40)
+  for (const g of [2500, 3000, 3500]) {
+    el('line', { x1: PP, x2: PW - 10, y1: py(g), y2: py(g), stroke: css('--border') }, svgP)
+    el('text', { x: 0, y: py(g) + 4 }, svgP).textContent = g.toLocaleString('de-DE')
+  }
+  for (const d of [1, 8, 15, 22, 31]) el('text', { x: px(d) - 8, y: PH - 6 }, svgP).textContent = d + '.12.'
+  const actual = [[1, 3250.0], [2, 3180.5], [3, 3214.8], [4, 3200.15]]
+  // Expected path: daily variable spend, Oma 24., Sparrate 15., remaining fixed costs, salary 28.
+  const daily = 342.5 / 27
+  const events = { 5: -29.9, 15: -50 - 13.99, 22: -13.99 - 0, 24: 80, 28: 520, 30: -119.53 }
+  const path = [[4, 3200.15]]
+  let v = 3200.15
+  for (let d = 5; d <= 31; d++) { v += -daily + (events[d] || 0); path.push([d, v]) }
+  const lo = path.map(([d, val]) => [d, val - (d - 4) * 5.2])
+  const hi = path.map(([d, val]) => [d, val + (d - 4) * 5.2])
+  el('polygon', { points: [...hi, ...lo.reverse()].map(([d, val]) => `${px(d)},${py(val)}`).join(' '), fill: css('--primary'), opacity: 0.12 }, svgP)
+  el('polyline', { points: path.map(([d, val]) => `${px(d)},${py(val)}`).join(' '), fill: 'none', stroke: css('--primary'), 'stroke-width': 2.5, 'stroke-dasharray': '6 5', opacity: 0.7 }, svgP)
+  el('polyline', { points: actual.map(([d, val]) => `${px(d)},${py(val)}`).join(' '), fill: 'none', stroke: css('--primary'), 'stroke-width': 3 }, svgP)
+  const low = path.reduce((a, b) => (b[1] < a[1] ? b : a))
+  el('circle', { cx: px(low[0]), cy: py(low[1]), r: 5, fill: css('--expense') }, svgP)
+  el('line', { x1: px(4), x2: px(4), y1: 10, y2: PH - 24, stroke: css('--muted'), 'stroke-dasharray': '2 3' }, svgP)
+  el('text', { x: px(4) + 4, y: 20 }, svgP).textContent = 'heute'
+
+  // Month table, newest first.
+  const tbody = document.getElementById('flowTable')
+  for (let i = 11; i >= 6; i--) {
+    const saldo = inc[i] - exp[i]
+    const rate = (saldo / inc[i]) * 100
+    const yoy = [3.2, -4.1, 6.4, -1.8, 2.5, 8.9, -2.7, 4.0, -6.3, 1.2, 5.5, -0.9][i]
+    const tr = document.createElement('tr')
+    tr.innerHTML = `<td>${months[i]} 2026</td><td class="num pos">+${eur(inc[i])}</td><td class="num neg">−${eur(exp[i])}</td>` +
+      `<td class="num ${saldo >= 0 ? 'pos' : 'neg'}">${saldo >= 0 ? '+' : '−'}${eur(Math.abs(saldo))}</td>` +
+      `<td class="num">${rate.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</td>` +
+      `<td class="num muted">Ausgaben ${yoy > 0 ? '+' : '−'}${Math.abs(yoy).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</td>`
+    tbody.appendChild(tr)
+  }
+</script>
+</body>
+</html>
