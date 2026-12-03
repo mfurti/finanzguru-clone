@@ -21,6 +21,13 @@ const apiEnv = {
   LOGIN_RATE_LIMIT: '100',
   // Invented local brand only (009 US2); real logos never go into the repository.
   BRAND_LOGOS_DIR: join(import.meta.dirname, 'fixtures', 'local-logos'),
+  // Update check (016): fixed running version and a faked newer release, never the network.
+  APP_VERSION: '0.16.0',
+  UPDATE_CHECK_FAKE_RELEASE: JSON.stringify({
+    version: '0.16.1',
+    publishedAt: '2026-12-10T18:00:00Z',
+    url: 'https://github.com/owner/project/releases/tag/v0.16.1',
+  }),
 }
 
 export default defineConfig({
@@ -35,6 +42,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // A registered service worker (016) would hide requests from page.route mocks; only the
+    // 016 app-shell tests allow it.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

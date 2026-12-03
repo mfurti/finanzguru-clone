@@ -109,6 +109,12 @@ pnpm dev                                        # http://localhost:3000
 
 Images are built by GitHub Actions for every `v*` tag and published to GHCR (`ghcr.io/mfurti/finanzguru-clone-web` and `-api`). The server only needs [`deploy/compose.yaml`](deploy/compose.yaml) and an `.env` made from [`deploy/.env.example`](deploy/.env.example); release, rollout, data migration, backups, update and rollback are in the [deployment runbook](deploy/README.md).
 
+### Install as an app and updates
+
+On the server (HTTPS) the app can be installed from the browser: Android/Chrome "App installieren", iPhone/Safari "Teilen › Zum Home-Bildschirm", desktop Chrome/Edge via the install icon in the address bar. Only the app itself (code, styles, icons) is kept on the device; figures always come fresh from the server, and without connection an offline page appears instead. After a server update the app offers "Neu laden".
+
+Einstellungen › Über die App shows the running version and checks once a day for a newer release of this repository (one anonymous request, switchable off there). Updating stays a manual step on the server ([runbook](deploy/README.md)).
+
 ## Privacy and security
 
 - Single owner, password login (scrypt hash), sealed httpOnly session cookie, login rate limit.

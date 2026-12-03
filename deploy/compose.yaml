@@ -35,6 +35,8 @@ services:
       ENABLE_BANKING_KEY_FILE: ${ENABLE_BANKING_KEY_FILE:-}
       SCALABLE_DAILY_SYNC: ${SCALABLE_DAILY_SYNC:-false}
       BANK_DAILY_SYNC: ${BANK_DAILY_SYNC:-false}
+      # Update check: newest release of this public repository (016 US3, switchable in the app).
+      UPDATE_CHECK_REPOSITORY: ${UPDATE_CHECK_REPOSITORY:-mfurti/finanzguru-clone}
     volumes:
       # Database, uploaded and local logos, staged restore, backups.
       - ${DATA_DIR}:/data

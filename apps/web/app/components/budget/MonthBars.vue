@@ -81,6 +81,7 @@ const fill = (bar: { index: number; series: number; color: string }) =>
 <template>
   <div ref="root" class="relative" data-testid="month-bars" @pointerleave="hovered = null">
     <svg
+      v-chart-touch
       :width="width"
       :height="height"
       :viewBox="`0 0 ${width} ${height}`"

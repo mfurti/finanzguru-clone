@@ -139,6 +139,7 @@ const ariaLabel = computed(() =>
   <div ref="host" :class="maxSize ? 'flex w-full justify-center' : 'contents'">
     <div class="relative shrink-0" :style="{ width: `${box}px`, height: `${box}px` }">
       <svg
+        v-chart-touch
         :viewBox="`0 0 ${box} ${box}`"
         :width="box"
         :height="box"

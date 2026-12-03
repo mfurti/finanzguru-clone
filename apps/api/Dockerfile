@@ -22,7 +22,10 @@ RUN pnpm --filter @finance/shared build \
   && pnpm deploy --filter api --prod --legacy /out
 
 FROM node:26-bookworm-slim AS runtime
+# Release version from the git tag (release.yml); local builds stay 0.0.0 (016 T002).
+ARG APP_VERSION=0.0.0
 ENV NODE_ENV=production \
+  APP_VERSION=$APP_VERSION \
   PORT=3001 \
   DATABASE_PATH=/data/app.db \
   TZ=Europe/Berlin

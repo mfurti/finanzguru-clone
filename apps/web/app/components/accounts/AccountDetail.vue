@@ -130,7 +130,7 @@ const logoAccount = computed(() => accounts.value?.find((acc) => acc.id === prop
           </div>
         </div>
         <ClientOnly>
-          <VisXYContainer :data="points" :height="220" class="account-chart">
+          <VisXYContainer v-chart-touch :data="points" :height="220" class="account-chart">
             <VisArea :x="x" :y="y" color="var(--ui-primary)" :opacity="0.15" />
             <VisLine :x="x" :y="y" color="var(--ui-primary)" :line-width="2" />
             <VisAxis type="x" :tick-format="tickDate" :num-ticks="4" :grid-line="false" />

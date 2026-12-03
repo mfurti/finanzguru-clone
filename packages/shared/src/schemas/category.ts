@@ -107,3 +107,7 @@ export const budgetsOverview = z.object({
   ),
 })
 export type BudgetsOverview = z.infer<typeof budgetsOverview>
+
+/** `POST /api/categories/:id/move` (016 US5): move a subcategory under another main category. */
+export const categoryMoveInput = z.object({ parentId: z.string().min(1) }).strict()
+export type CategoryMoveInput = z.infer<typeof categoryMoveInput>

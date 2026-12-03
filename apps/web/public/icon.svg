@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Vermögenskompass app icon (016 T004): own compass mark on the indigo brand colour. -->
+  <rect width="512" height="512" fill="#4f46e5"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#ffffff" stroke-width="28"/>
+  <path d="M256 112 L292 256 L256 400 L220 256 Z" fill="#ffffff" transform="rotate(45 256 256)"/>
+  <path d="M256 112 L292 256 L220 256 Z" fill="#c7d2fe" transform="rotate(45 256 256)"/>
+  <circle cx="256" cy="256" r="18" fill="#4f46e5"/>
+</svg>

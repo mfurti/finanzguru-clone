@@ -81,6 +81,7 @@ const barEvents = { [GroupedBar.selectors.bar]: { click: (bar: Bar) => emit('sel
 
 <template>
   <div
+    v-chart-touch
     data-testid="cashflow-bars"
     @pointerenter="pointerActive = true"
     @pointermove="onPointerMove"

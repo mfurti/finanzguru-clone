@@ -220,7 +220,7 @@ const tooltip = (point: Point) =>
       >
     </div>
     <ClientOnly v-else>
-      <VisXYContainer :data="points" :height="240" class="chart">
+      <VisXYContainer v-chart-touch :data="points" :height="240" class="chart">
         <template v-if="unit === 'eur'">
           <VisLine :x="x" :y="yValue" color="var(--color-emerald-500)" :line-width="2" />
           <VisLine :x="x" :y="yInvested" color="var(--ui-text-muted)" :line-width="1.5" />

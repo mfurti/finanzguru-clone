@@ -193,8 +193,7 @@ const { byInstitution } = await useAccountLogos()
             class="mt-2"
             icon="i-lucide-external-link"
             :label="t('scalable.paste.open')"
-            :to="pending.authorizationUrl"
-            target="_blank"
+            v-bind="externalLink(pending.authorizationUrl)"
             external
             data-testid="scalable-paste-open"
           />

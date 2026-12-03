@@ -20,7 +20,7 @@ const tooltip = (bar: Bar) =>
 <template>
   <div data-testid="dividend-history">
     <ClientOnly>
-      <VisXYContainer :data="bars" :height="200" class="chart chart-hover">
+      <VisXYContainer v-chart-touch :data="bars" :height="200" class="chart chart-hover">
         <VisGroupedBar :x="x" :y="y" color="var(--ui-primary)" :rounded-corners="3" />
         <VisAxis
           type="x"

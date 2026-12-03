@@ -88,7 +88,7 @@ const tooltip = (row: Row) =>
         </span>
       </div>
       <ClientOnly>
-        <VisXYContainer :data="rows" :height="220" class="chart">
+        <VisXYContainer v-chart-touch :data="rows" :height="220" class="chart">
           <VisLine :x="x" :y="ys" :color="colors" :line-width="2" />
           <VisAxis type="x" :tick-format="tickDate" :num-ticks="4" :grid-line="false" />
           <VisAxis type="y" :tick-format="(v: number) => `${v.toFixed(0)} %`" :num-ticks="4" />
