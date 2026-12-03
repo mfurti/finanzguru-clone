@@ -106,6 +106,9 @@ function setupSortables(): void {
       handle: '[data-drag-handle]',
       draggable: '[data-subcategory]',
       animation: 150,
+      // Same pointer-based dragging for mouse and finger (no native drag and drop).
+      forceFallback: true,
+      fallbackOnBody: true,
       onAdd(event) {
         const { item, from, oldIndex } = event
         from.insertBefore(item, from.children[oldIndex ?? 0] ?? null)
