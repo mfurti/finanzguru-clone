@@ -19,14 +19,18 @@ const label = computed(() => {
   return bounds.value?.label ?? ''
 })
 
-/** "01.11. – 30.11.2026"; an open custom range reads "ab …" or "bis …". */
+/**
+ * "01.11. – 30.11.2026"; a range across two years keeps the start year ("25.12.2026 –
+ * 24.03.2027"); an open custom range reads "ab …" or "bis …".
+ */
 const range = computed(() => {
   const from = period.from.value
   const to = period.to.value
   if (!from && !to) return ''
   if (!to) return t('periodPicker.since', { date: date(from) })
   if (!from) return t('periodPicker.until', { date: date(to) })
-  return t('periodPicker.range', { from: short(from), to: date(to) })
+  const start = from.slice(0, 4) === to.slice(0, 4) ? short(from) : date(from)
+  return t('periodPicker.range', { from: start, to: date(to) })
 })
 
 const choices = computed(() =>

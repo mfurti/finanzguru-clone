@@ -55,6 +55,8 @@ describe('transactions period switcher (017 T005)', () => {
     let wrapper = await mountAt({ from: '2026-11-03', to: '2026-11-17' })
     expect(text(wrapper, 'label')).toBe('Eigener Zeitraum')
     expect(text(wrapper, 'range')).toBe('03.11. – 17.11.2026')
+    wrapper = await mountAt({ from: '2025-06-01', to: '2026-03-31' })
+    expect(text(wrapper, 'range')).toBe('01.06.2025 – 31.03.2026')
     wrapper = await mountAt({ from: '2026-11-03' })
     expect(text(wrapper, 'range')).toBe('ab 03.11.2026')
     wrapper = await mountAt({ to: '2026-11-17' })
