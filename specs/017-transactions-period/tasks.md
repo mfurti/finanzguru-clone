@@ -36,7 +36,7 @@
 
 **Independent test**: quickstart Q6, Q7, Q9, Q10.
 
-- [ ] T008 [US3] Check and, where needed, adjust `apps/web/app/components/transactions/BookingFilterPanel.vue` (Von/Bis show the switcher's dates when opened), `useBookingQuery` `reset()` (clears the period → "Alle"), the Ungeprüft tile link and the export URL in `BookingsTable.vue` (carry `from`/`to`); e2e cases Q6 (panel shows dates), Q7 (custom range → "Eigener Zeitraum", ‹ to the previous month), Q9 (category + Ungeprüft + export link contains `from`/`to`), Q10 (reset → "Alle Buchungen") in `e2e/us017-transactions-period.spec.ts`.
+- [X] T008 [US3] Check and, where needed, adjust `apps/web/app/components/transactions/BookingFilterPanel.vue` (Von/Bis show the switcher's dates when opened), `useBookingQuery` `reset()` (clears the period → "Alle"), the Ungeprüft tile link and the export URL in `BookingsTable.vue` (carry `from`/`to`); e2e cases Q6 (panel shows dates), Q7 (custom range → "Eigener Zeitraum", ‹ to the previous month), Q9 (category + Ungeprüft + export link contains `from`/`to`), Q10 (reset → "Alle Buchungen") in `e2e/us017-transactions-period.spec.ts`.
 
 ## Phase 5: Polish
 

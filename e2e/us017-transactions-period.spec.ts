@@ -136,4 +136,62 @@ test.describe('017 US1 period switcher in Übersicht › Transaktionen', () => {
     await page.getByTestId('booking-period-all').click()
     await expect(label).toHaveText('Alle Buchungen')
   })
+
+  test('Q6, Q7, Q9, Q10: filter panel, custom range, Ungeprüft, export and reset', async ({
+    page,
+    request,
+  }, info) => {
+    const name = `Zeitraumfilter ${info.project.name} ${Date.now() % 100000}`
+    const now = new Date()
+    const month = (day: number) =>
+      iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, day)))
+    const accounts = (await (await request.get('/api/accounts')).json()) as {
+      id: string
+      type: string
+    }[]
+    const accountId = accounts.find((acc) => acc.type === 'checking')!.id
+    const ids: string[] = []
+    for (const bookingDate of [month(5), month(20), iso(now)]) {
+      const res = await request.post('/api/transactions', {
+        data: { accountId, bookingDate, amountCents: -999, type: 'expense', counterparty: name },
+      })
+      expect(res.ok()).toBe(true)
+      ids.push(((await res.json()) as { id: string }).id)
+    }
+    try {
+      await page.goto(`/transactions?q=${encodeURIComponent(name)}`)
+      const rows = page.getByTestId('transactions-table').locator('tbody tr')
+      const label = page.getByTestId('booking-period-label')
+      const previous = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+      await pickPeriod(page, monthLabel(previous))
+      await expect(rows).toHaveCount(2)
+
+      // Q9: Ungeprüft tile counts the period, the export carries it.
+      await expect(page.getByTestId('unreviewed-count')).toHaveText('2')
+      const href = (await page.getByTestId('transactions-export').getAttribute('href'))!
+      expect(href).toContain(`from=${month(1)}`)
+      expect(href).toContain(`q=`)
+
+      // Q6: the filter panel shows the period's dates.
+      await page.getByTestId('filter-button').click()
+      await expect(page.getByTestId('filter-from')).toHaveValue(month(1))
+
+      // Q7: a custom range shows as "Eigener Zeitraum"; ‹ goes to the month before.
+      await page.getByTestId('filter-from').fill(month(3))
+      await page.getByTestId('filter-to').fill(month(17))
+      await page.getByTestId('filter-apply').click()
+      await expect(label).toHaveText('Eigener Zeitraum')
+      await expect(rows).toHaveCount(1)
+      await page.getByTestId('booking-period-prev').click()
+      const before = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1))
+      await expect(label).toHaveText(monthLabel(before))
+
+      // Q10: resetting the filters returns to "Alle Buchungen".
+      await page.getByTestId('filter-button').click()
+      await page.getByTestId('filter-reset').click()
+      await expect(label).toHaveText('Alle Buchungen')
+    } finally {
+      for (const id of ids) await request.delete(`/api/transactions/${id}`)
+    }
+  })
 })
