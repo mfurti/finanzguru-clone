@@ -57,7 +57,7 @@
 
 - [X] T017 [US4] Shared touch behaviour: class `.chart-touch` in `apps/web/app/assets/css/main.css` (`user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;`) and `apps/web/app/utils/chart-touch.ts` + directive `v-chart-touch` (`apps/web/app/plugins/chart-touch.ts`): touch pointer moves are forwarded as `mousemove` to the element under the finger (the chart libraries move their readout on mouse events only), lifting or cancelling sends `mouseout`; mouse and pen untouched; unit test `apps/web/tests/chart-touch.spec.ts`.
 - [X] T018 [US4] Apply `v-chart-touch` to every chart with a readout (research R8 inventory): Unovis charts `NetWorthChart`, `PerformanceChart`, `CompareChart`, `ReturnViews` (2), `DividendHistory`, `AccountDetail`, `pages/investments/[instrumentId].vue`, `CashflowBars` wrapper; ECharts `SankeyChart` (tooltip `triggerOn: mousemove|click`); SVG `DonutChart`, `MonthBars` (legend lists stay selectable); component test `apps/web/tests/chart-touch-components.spec.ts`.
-- [ ] T019 [US4] Playwright `e2e/us016-chart-touch.spec.ts` on the mobile project (touch enabled): drag sideways across the net worth chart and a budget chart → readout text changes, `window.getSelection().toString()` is empty; vertical swipe scrolls the page.
+- [X] T019 [US4] Playwright `e2e/us016-chart-touch.spec.ts` on the mobile project (touch enabled): drag sideways across the net worth chart and a budget chart → readout text changes, `window.getSelection().toString()` is empty; vertical swipe scrolls the page.
 
 ## Phase 7: User Story 5 – Reorganise subcategories (P2)
 
