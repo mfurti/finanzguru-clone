@@ -24,6 +24,7 @@ const table = useTemplateRef<{ refresh: () => Promise<void> }>('table')
       />
     </div>
     <RuleSuggestions @changed="table?.refresh()" />
+    <BookingPeriodSwitcher />
     <BookingsTable ref="table" route-sync />
   </section>
 </template>
