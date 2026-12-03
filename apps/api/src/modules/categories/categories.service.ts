@@ -96,6 +96,35 @@ export class CategoriesService {
       .find((node) => node.id === id)!
   }
 
+  /**
+   * Moves a subcategory under another main category (016 US5). It takes the target's colour
+   * and kind; bookings, rules and budgets keep pointing to it, and every report groups by the
+   * current parent, so past periods follow too.
+   */
+  move(id: string, parentId: string): CategoryNode[] {
+    const row = this.get(id)
+    const target = this.get(parentId)
+    if (!row.parentId) {
+      throw new BadRequestException('Nur Unterkategorien können verschoben werden')
+    }
+    if (target.parentId) throw new BadRequestException('Ziel muss eine Hauptkategorie sein')
+    if (row.parentId === target.id) {
+      throw new BadRequestException('Unterkategorie ist bereits in dieser Kategorie')
+    }
+    const clash = this.db
+      .select({ id: category.id })
+      .from(category)
+      .where(and(eq(category.name, row.name), eq(category.parentId, target.id)))
+      .get()
+    if (clash) throw new ConflictException(`In dieser Kategorie gibt es schon „${row.name}“`)
+    this.db
+      .update(category)
+      .set({ parentId: target.id, color: target.color, kind: target.kind })
+      .where(eq(category.id, id))
+      .run()
+    return this.tree()
+  }
+
   remove(id: string): void {
     const row = this.get(id)
     if (row.isDefault)

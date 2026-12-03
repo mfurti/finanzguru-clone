@@ -14,6 +14,7 @@ import {
   type CategorizationRuleDto,
   categorizationRuleInput,
   type CategoryNode,
+  categoryMoveInput,
   createCategoryInput,
   ruleDraft,
   ruleReorderInput,
@@ -26,6 +27,7 @@ import { z } from 'zod'
 import { CategoriesService } from './categories.service'
 
 class CreateCategoryDto extends createZodDto(createCategoryInput) {}
+class CategoryMoveDto extends createZodDto(categoryMoveInput) {}
 class UpdateCategoryDto extends createZodDto(
   updateCategoryInput.extend({ parentId: z.string().nullable().optional() }),
 ) {}
@@ -54,6 +56,13 @@ export class CategoriesController {
   @Patch('categories/:id')
   update(@Param('id') id: string, @Body() body: UpdateCategoryDto): CategoryNode {
     return this.categories.update(id, body as never)
+  }
+
+  /** Moves a subcategory under another main category; takes its colour and kind (016 US5). */
+  @Post('categories/:id/move')
+  @HttpCode(HttpStatus.OK)
+  move(@Param('id') id: string, @Body() body: CategoryMoveDto): CategoryNode[] {
+    return this.categories.move(id, body.parentId)
   }
 
   @Delete('categories/:id')
