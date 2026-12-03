@@ -92,6 +92,11 @@ test.describe('010 layout guard', () => {
       .first()
       .locator('td')
       .last()
-    await expect(amount).toBeInViewport({ ratio: 1 })
+    // The amount column must not slide out sideways. Checked horizontally only: the period
+    // switcher (017) may push the first row below the fold.
+    const box = await amount.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   })
 })

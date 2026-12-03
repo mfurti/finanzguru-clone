@@ -888,6 +888,13 @@
   },
   "periodPicker": {
     "current": "Aktueller Monat",
+    "currentQuarter": "Aktuelles Quartal",
+    "currentYear": "Aktuelles Jahr",
+    "all": "Alle",
+    "allBookings": "Alle Buchungen",
+    "custom": "Eigener Zeitraum",
+    "since": "ab {date}",
+    "until": "bis {date}",
     "pick": "Zeitraum wählen",
     "months": "Monate",
     "quarters": "Quartale",
