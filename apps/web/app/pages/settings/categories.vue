@@ -13,40 +13,6 @@ const { data: rules, refresh: refreshRules } = await useApi<CategorizationRuleDt
 const categoryName = (id: string) =>
   categoryItems.value.find((item) => item.value === id)?.label ?? id
 
-const newSub = reactive<Record<string, string>>({})
-async function addSub(parentId: string, kind: string): Promise<void> {
-  const name = newSub[parentId]?.trim()
-  if (!name) return
-  try {
-    await apiFetch('/api/categories', { method: 'POST', body: { parentId, name, kind } })
-    newSub[parentId] = ''
-    await refreshTree()
-  } catch (cause) {
-    toast.add({
-      title: (cause as FetchError).data?.statusMessage ?? t('forms.failed'),
-      color: 'error',
-    })
-  }
-}
-
-async function removeCategory(id: string): Promise<void> {
-  try {
-    await apiFetch(`/api/categories/${id}`, { method: 'DELETE' })
-    await refreshTree()
-  } catch (cause) {
-    toast.add({
-      title: (cause as FetchError).data?.statusMessage ?? t('forms.failed'),
-      color: 'error',
-    })
-  }
-}
-
-/** Icon/color change (003 US3); every view reads the same category tree. */
-async function setAppearance(id: string, patch: { icon?: string; color?: string }): Promise<void> {
-  await apiFetch(`/api/categories/${id}`, { method: 'PATCH', body: patch })
-  await refreshTree()
-}
-
 /** Rule editor (006 US3): new or existing rule, with the shared fields and live preview. */
 const editor = reactive<{
   open: boolean
@@ -131,55 +97,7 @@ async function applyRules(): Promise<void> {
       <template #header>
         <h2 class="font-semibold">{{ t('categories.title') }}</h2>
       </template>
-      <ul class="divide-y divide-default text-sm" data-testid="category-tree">
-        <li v-for="main in tree" :key="main.id" class="py-2">
-          <div class="flex items-center gap-2 font-medium">
-            <CategoryAppearancePicker :node="main" @change="(p) => setAppearance(main.id, p)" />
-            {{ main.name }}
-          </div>
-          <ul class="ml-4 mt-1 space-y-1">
-            <li
-              v-for="child in main.children"
-              :key="child.id"
-              class="flex items-center justify-between"
-            >
-              <span class="flex items-center gap-2">
-                <CategoryAppearancePicker
-                  :node="child"
-                  :parent-color="main.color"
-                  @change="(p) => setAppearance(child.id, p)"
-                />
-                {{ child.name }}
-              </span>
-              <UButton
-                v-if="!child.isDefault"
-                icon="i-lucide-trash-2"
-                size="xs"
-                variant="ghost"
-                color="neutral"
-                :aria-label="t('common.delete')"
-                @click="removeCategory(child.id)"
-              />
-            </li>
-            <li>
-              <form class="flex gap-2" @submit.prevent="addSub(main.id, main.kind)">
-                <UInput
-                  v-model="newSub[main.id]"
-                  size="xs"
-                  :placeholder="t('categories.newSub')"
-                  class="flex-1"
-                />
-                <UButton
-                  type="submit"
-                  size="xs"
-                  icon="i-lucide-plus"
-                  :aria-label="t('categories.add')"
-                />
-              </form>
-            </li>
-          </ul>
-        </li>
-      </ul>
+      <CategoryTree :tree="tree" @changed="refreshTree()" />
     </UCard>
 
     <UCard>

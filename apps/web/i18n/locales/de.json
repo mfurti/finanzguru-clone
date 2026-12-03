@@ -580,6 +580,15 @@
       "equals": "ist",
       "starts_with": "beginnt mit",
       "regex": "passt auf"
+    },
+    "moveTo": "Verschieben nach …",
+    "moved": "„{name}“ liegt jetzt unter „{target}“.",
+    "moveConfirm": "Verschieben",
+    "kindChangeTitle": "Art der Kategorie ändern?",
+    "kindChange": "„{name}“ wird unter „{target}“ zu einer Kategorie für {kind}. Ihre Buchungen zählen dann dort mit, auch in vergangenen Monaten.",
+    "kinds": {
+      "income": "Einnahmen",
+      "expense": "Ausgaben"
     }
   },
   "insurance": {
