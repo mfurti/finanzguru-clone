@@ -1,0 +1,118 @@
+import { expect, type Page, test } from '@playwright/test'
+
+/**
+ * 017 US1 (quickstart Q1–Q4, Q8): period switcher above the transactions list. Picking a
+ * month writes `from`/`to` into the address; arrows, "Aktueller Monat", reload and a copied
+ * address keep the period; with a budget month start of 25 the month equals the budget's.
+ */
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (date: Date) =>
+  `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`
+const monthLabel = (date: Date) =>
+  `${new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'UTC' }).format(date)} ${date.getUTCFullYear()}`
+
+async function pickPeriod(page: Page, label: string): Promise<void> {
+  await page.getByTestId('booking-period-picker').click()
+  await page
+    .getByTestId('booking-period-options')
+    .getByRole('option', { name: label, exact: true })
+    .click()
+}
+
+test.describe('017 US1 period switcher in Übersicht › Transaktionen', () => {
+  test('Q1–Q3, Q8: pick, step, current month, reload and copied address', async ({
+    page,
+    request,
+  }, info) => {
+    const name = `Zeitraumtest ${info.project.name} ${Date.now() % 100000}`
+    const now = new Date()
+    const today = iso(now)
+    const previous = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15))
+    const accounts = (await (await request.get('/api/accounts')).json()) as {
+      id: string
+      type: string
+    }[]
+    const accountId = accounts.find((acc) => acc.type === 'checking')!.id
+    const ids: string[] = []
+    for (const bookingDate of [iso(previous), today]) {
+      const res = await request.post('/api/transactions', {
+        data: { accountId, bookingDate, amountCents: -1234, type: 'expense', counterparty: name },
+      })
+      expect(res.ok()).toBe(true)
+      ids.push(((await res.json()) as { id: string }).id)
+    }
+    // Remove the bookings again, so the demo totals of later tests stay exact.
+
+    await page.goto(`/transactions?q=${encodeURIComponent(name)}`)
+    const rows = page.getByTestId('transactions-table').locator('tbody tr')
+    const label = page.getByTestId('booking-period-label')
+    await expect(label).toHaveText('Alle Buchungen')
+    await expect(rows).toHaveCount(2)
+
+    // Q2: pick last month from the dropdown.
+    await pickPeriod(page, monthLabel(previous))
+    await expect(label).toHaveText(monthLabel(previous))
+    await expect(rows).toHaveCount(1)
+    await expect(page).toHaveURL(/from=/)
+    const url = new URL(page.url())
+    expect(url.searchParams.get('from')).toBe(iso(previous).slice(0, 8) + '01')
+
+    // Q3: › to the current month, where › and "Aktueller Monat" are disabled.
+    await page.getByTestId('booking-period-next').click()
+    await expect(label).toHaveText(monthLabel(now))
+    await expect(rows).toHaveCount(1)
+    await expect(page.getByTestId('booking-period-next')).toBeDisabled()
+    await expect(page.getByTestId('booking-period-current')).toBeDisabled()
+    await page.getByTestId('booking-period-prev').click()
+    await page.getByTestId('booking-period-prev').click()
+    await expect(rows).toHaveCount(0)
+    await page.getByTestId('booking-period-current').click()
+    await expect(label).toHaveText(monthLabel(now))
+
+    // Q8: reload and a copied address show the same period.
+    await page.reload()
+    await expect(label).toHaveText(monthLabel(now))
+    await expect(rows).toHaveCount(1)
+    const copy = await page.context().newPage()
+    await copy.goto(page.url())
+    await expect(copy.getByTestId('booking-period-label')).toHaveText(monthLabel(now))
+    await copy.close()
+
+    // "Alle" restores the full list.
+    await page.getByTestId('booking-period-all').click()
+    await expect(label).toHaveText('Alle Buchungen')
+    await expect(rows).toHaveCount(2)
+
+    if (info.project.name === 'mobile') {
+      const width = await page.evaluate(() => document.documentElement.scrollWidth)
+      expect(width).toBeLessThanOrEqual(360)
+    }
+    // Remove the bookings again, so the demo totals of later tests stay exact.
+    for (const id of ids) await request.delete(`/api/transactions/${id}`)
+  })
+
+  test('Q4: with a budget month start of 25 the month equals the budget month', async ({
+    page,
+    request,
+  }) => {
+    const before = (await (await request.get('/api/settings')).json()) as {
+      budgetMonthStart: number
+    }
+    await request.patch('/api/settings', { data: { budgetMonthStart: 25 } })
+    try {
+      await page.goto('/budget')
+      const budgetRange = (await page.getByTestId('period-range').textContent())!.trim()
+      expect(budgetRange).toMatch(/^25\.\d{2}\. – 24\.\d{2}\.$/)
+
+      await page.goto('/transactions')
+      await page.getByTestId('booking-period-current').click()
+      await expect(page.getByTestId('booking-period-label')).not.toHaveText('Alle Buchungen')
+      const range = (await page.getByTestId('booking-period-range').textContent())!.trim()
+      // "25.11. – 24.12.2026" on transactions, "25.11. – 24.12." in the budget.
+      expect(range.slice(0, budgetRange.length)).toBe(budgetRange)
+      expect(new URL(page.url()).searchParams.get('from')).toMatch(/-25$/)
+    } finally {
+      await request.patch('/api/settings', { data: { budgetMonthStart: before.budgetMonthStart } })
+    }
+  })
+})
