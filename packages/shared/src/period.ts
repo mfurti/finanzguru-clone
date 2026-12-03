@@ -101,3 +101,41 @@ export function shiftPeriod(
     startDay,
   )
 }
+
+/**
+ * The period whose bounds are exactly `from`–`to` (month first, then quarter, then year),
+ * or `null` for an open or custom range (017: the switcher names it or shows "Eigener Zeitraum").
+ */
+export function matchPeriod(
+  from: string,
+  to: string,
+  startDay = 1,
+): { granularity: Granularity; bounds: PeriodBounds } | null {
+  if (!from || !to) return null
+  for (const granularity of ['month', 'quarter', 'year'] as const) {
+    const bounds = periodBounds(granularity, to, startDay)
+    if (bounds.from === from && bounds.to === to) return { granularity, bounds }
+  }
+  return null
+}
+
+/**
+ * The periods of the last `years` calendar years up to the one containing `today`, newest
+ * first. A period belongs to the year its label names (the year it ends in).
+ */
+export function periodChoices(
+  granularity: Granularity,
+  today: string,
+  startDay = 1,
+  years = 5,
+): PeriodBounds[] {
+  const current = shiftPeriod(granularity, today, 0, startDay)
+  const firstYear = Number(current.to.slice(0, 4)) - (years - 1)
+  const result: PeriodBounds[] = []
+  for (let step = 0; ; step--) {
+    const bounds = shiftPeriod(granularity, today, step, startDay)
+    if (Number(bounds.to.slice(0, 4)) < firstYear) break
+    result.push(bounds)
+  }
+  return result
+}
