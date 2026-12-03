@@ -59,6 +59,7 @@ watch(
   <UApp :locale="de" :scroll-body="scrollBody">
     <!-- Connection state and new app versions (016 US2). -->
     <OfflineNotice />
+    <AppUpdateNotice />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

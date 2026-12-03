@@ -1168,5 +1168,9 @@
   "offline": {
     "notice": "Keine Verbindung zum Server. Angezeigte Zahlen sind nicht aktuell.",
     "retry": "Erneut versuchen"
+  },
+  "appUpdate": {
+    "available": "Neue Version verfügbar",
+    "reload": "Neu laden"
   }
 }
