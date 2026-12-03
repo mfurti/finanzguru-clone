@@ -28,7 +28,7 @@
 
 **Independent test**: quickstart Q5.
 
-- [ ] T007 [US2] Granularity tabs in `BookingPeriodSwitcher.vue`/`useBookingPeriod.ts`: switching shows the period of the new granularity containing the current anchor (current period when "Alle"); "Aktuelles Quartal"/"Aktuelles Jahr" labels; picker lists quarters/years of five years; component test cases in `apps/web/tests/booking-period-switcher.spec.ts`; e2e case Q5 in `e2e/us017-transactions-period.spec.ts`.
+- [X] T007 [US2] Granularity tabs in `BookingPeriodSwitcher.vue`/`useBookingPeriod.ts`: switching shows the period of the new granularity containing the current anchor (current period when "Alle"); "Aktuelles Quartal"/"Aktuelles Jahr" labels; picker lists quarters/years of five years; component test cases in `apps/web/tests/booking-period-switcher.spec.ts`; e2e case Q5 in `e2e/us017-transactions-period.spec.ts`.
 
 ## Phase 4: User Story 3 – Works with the other filters and links (P2)
 

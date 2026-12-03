@@ -67,4 +67,37 @@ describe('transactions period switcher (017 T005)', () => {
     await vi.waitFor(() => expect(text(wrapper, 'label')).toBe('Alle Buchungen'))
     expect(useRoute().query.from).toBeUndefined()
   })
+
+  it('switches to quarter and year (017 T007)', async () => {
+    const wrapper = await mountAt({})
+    const tab = (name: string) =>
+      wrapper
+        .find('[data-testid="booking-period-granularity"]')
+        .findAll('button')
+        .find((button) => button.text() === name)!
+    await tab('Quartal').trigger('mousedown')
+    await tab('Quartal').trigger('click')
+    await vi.waitFor(() => expect(text(wrapper, 'label')).toBe('Q4 2026'))
+    expect(useRoute().query).toMatchObject({ from: '2026-10-01', to: '2026-12-31' })
+    expect(text(wrapper, 'current')).toBe('Aktuelles Quartal')
+    await tab('Jahr').trigger('mousedown')
+    await tab('Jahr').trigger('click')
+    await vi.waitFor(() => expect(text(wrapper, 'label')).toBe('2026'))
+    expect(text(wrapper, 'current')).toBe('Aktuelles Jahr')
+    await wrapper.find('[data-testid="booking-period-prev"]').trigger('click')
+    await vi.waitFor(() => expect(text(wrapper, 'label')).toBe('2025'))
+    expect(useRoute().query).toMatchObject({ from: '2025-01-01', to: '2025-12-31' })
+  })
+
+  it('lists quarters of five years in the picker', async () => {
+    const wrapper = await mountAt({ from: '2026-10-01', to: '2026-12-31' })
+    await wrapper.find('[data-testid="booking-period-picker"]').trigger('click')
+    await flushPromises()
+    const options = [
+      ...document.querySelectorAll('[data-testid="booking-period-options"] [role="option"]'),
+    ]
+    expect(options[0]?.textContent?.trim()).toBe('Q4 2026')
+    expect(options.at(-1)?.textContent?.trim()).toBe('Q1 2022')
+    expect(options).toHaveLength(20)
+  })
 })

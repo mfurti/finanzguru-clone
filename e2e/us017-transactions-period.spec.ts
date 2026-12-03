@@ -115,4 +115,25 @@ test.describe('017 US1 period switcher in Übersicht › Transaktionen', () => {
       await request.patch('/api/settings', { data: { budgetMonthStart: before.budgetMonthStart } })
     }
   })
+
+  test('Q5: quarter and year step by quarter and year', async ({ page }) => {
+    await page.goto('/transactions')
+    const label = page.getByTestId('booking-period-label')
+    const granularity = page.getByTestId('booking-period-granularity')
+    await granularity.getByRole('tab', { name: 'Quartal', exact: true }).click()
+    await expect(label).toHaveText(/^Q[1-4] \d{4}$/)
+    await expect(page.getByTestId('booking-period-current')).toHaveText('Aktuelles Quartal')
+    const quarter = (await label.textContent())!.trim()
+    await page.getByTestId('booking-period-prev').click()
+    await expect(label).not.toHaveText(quarter)
+    await expect(page).toHaveURL(/from=\d{4}-(01|04|07|10)-01/)
+
+    await granularity.getByRole('tab', { name: 'Jahr', exact: true }).click()
+    await expect(label).toHaveText(/^\d{4}$/)
+    const year = Number((await label.textContent())!.trim())
+    await page.getByTestId('booking-period-prev').click()
+    await expect(label).toHaveText(String(year - 1))
+    await page.getByTestId('booking-period-all').click()
+    await expect(label).toHaveText('Alle Buchungen')
+  })
 })
