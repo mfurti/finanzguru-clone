@@ -35,6 +35,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // A registered service worker (016) would hide requests from page.route mocks; only the
+    // 016 app-shell tests allow it.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

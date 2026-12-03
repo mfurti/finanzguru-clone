@@ -6,6 +6,8 @@ import { expect, test } from '@playwright/test'
  * the owner's check (quickstart Q1–Q2).
  */
 test.describe('installable app (016 US1)', () => {
+  test.use({ serviceWorkers: 'allow' })
+
   test('serves a manifest with name, start address, standalone display and icons', async ({
     request,
   }) => {
