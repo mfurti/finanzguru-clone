@@ -28,9 +28,9 @@ Run 2026-12-03 on the local production build of the e2e setup (demo data, test l
 
 | Scenario | Result |
 |---|---|
-| Q1–Q3, Q8 | Pass (Playwright `us017`, desktop and 360 px) |
+| Q1–Q3, Q8 | Pass (Playwright `us017`, desktop and 360 px); Q8 checked with reload and a copied address. The switcher replaces the address entry, so browser back leaves the page instead of stepping through periods |
 | Q4 | Pass (budget month start 25: same range as Budget, setting restored) |
 | Q5 | Pass (quarter and year step by quarter and year) |
-| Q6, Q7, Q9, Q10 | Pass (filter panel dates, "Eigener Zeitraum", Ungeprüft count, export link, reset) |
+| Q6, Q7, Q9, Q10 | Pass (filter panel dates, "Eigener Zeitraum", Ungeprüft count, export link with period and search, reset); a category filter was not combined in the test, it travels in the same filter |
 | Q11 | Pass (screenshots 360 px light/dark and 1280 px dark; on 360 px "Alle" wraps to its own row, no horizontal scrolling) |
 | Q12 | Pass (budget e2e `us5-budget`, `us-p3-budget`, `us-p4-budgets`, `us13-budget-pie` unchanged and green) |
