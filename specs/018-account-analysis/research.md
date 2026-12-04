@@ -10,6 +10,8 @@
 
 - **Finding**: `domain/cashflow.ts` `totals()` ignores transfers and depot-type bookings; outflows to a category of kind `savings` count as expense and additionally as "Gespart"; budget savings rate = saved ÷ income.
 - **Decision**: Analyse reuses `relevant()`/`totals()` for every number, so its months match the budget to the cent. It shows four values: Einnahmen (`incomeCents`), Ausgaben = `expenseCents − savedCents` (consumption), Gespart (`savedCents`) and Saldo (`incomeCents − expenseCents`, the change of the account balance from bookings). Analyse's Sparquote = (Einnahmen − Ausgaben) ÷ Einnahmen, i.e. everything not consumed (saldo plus saved). The page explains the definition in a tooltip; the budget keeps its own rate.
+- **Finding (T003)**: a savings plan paid from the checking account is a `transfer` to the broker cash account (demo "Sparplan"); the budget ignores transfers and counts depot buys only when the broker cash account is selected, which Analyse never does (R1).
+- **Addition**: a transfer whose counterparty IBAN or name equals one of the owner's depot or broker cash accounts counts as saved (outflow) or as taken out of savings (inflow, negative saved). Saldo = income − consumption − saved, which equals the sum of the counted bookings.
 - **Rationale**: spec Terms ("savings into the depot count as saved, not as expense") and SC-002 (0 cent difference to the bookings).
 - **Alternatives**: a new classification (two diverging rule sets); reuse the budget rate saved ÷ income (ignores money left on the account).
 
