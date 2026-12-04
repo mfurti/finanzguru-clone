@@ -1234,6 +1234,26 @@
       "title": "Noch keine Bankkonten",
       "description": "Die Analyse wertet Girokonto, Tagesgeld, Kreditkarte und Bargeld aus. Lege ein Konto an oder verbinde deine Bank.",
       "action": "Konto hinzufügen"
+    },
+    "kpi": {
+      "total": "Kontostand gesamt",
+      "change": "Veränderung im Zeitraum",
+      "income": "Ø Einnahmen / Monat",
+      "consumption": "Ø Ausgaben / Monat",
+      "savingsRate": "Sparquote",
+      "savingsRateInfo": "Anteil der Einnahmen, der nicht ausgegeben wurde: (Einnahmen − Ausgaben) ÷ Einnahmen. Sparraten ins Depot zählen als gespart.",
+      "reserve": "Notgroschen",
+      "reserveInfo": "Kontostand geteilt durch die durchschnittlichen Ausgaben pro Monat.",
+      "months": "{n} Monate",
+      "monthEnd": "Erwartet am Monatsende"
+    },
+    "chart": {
+      "balance": "Kontostand",
+      "total": "Summe"
+    },
+    "split": {
+      "title": "Aufteilung nach Konto",
+      "hint": "Ein Klick auf ein Konto setzt den Kontofilter."
     }
   }
 }
