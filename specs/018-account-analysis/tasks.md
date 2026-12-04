@@ -30,7 +30,7 @@
 **Independent test**: quickstart Q4, Q5.
 
 - [X] T008 [US2] API `GET /api/account-analysis/flow` (months oldest first, budget month start, `isCurrent`) in the account-analysis module and schema; e2e `apps/api/test/e2e/account-analysis-flow.e2e-spec.ts` (sums equal `GET /api/transactions` sums for a month with transfer and depot saving: 0 cent difference, SC-002).
-- [ ] T009 [US2] Page `apps/web/app/pages/analysis/flow.vue` with `FlowChart.vue` (income/consumption bars, saldo line, savings-rate line, `flow-chart`) and `FlowTable.vue` (newest first, "gespart" column, prior-year change or "–", `flow-row-<from>`); bar or row click navigates to `/transactions?from&to&accounts`; nav item added; component tests `apps/web/tests/analysis-flow.spec.ts`.
+- [X] T009 [US2] Page `apps/web/app/pages/analysis/flow.vue` with `FlowChart.vue` (income/consumption bars, saldo line, savings-rate line, `flow-chart`) and `FlowTable.vue` (newest first, "gespart" column, prior-year change or "–", `flow-row-<from>`); bar or row click navigates to `/transactions?from&to&accounts`; nav item added; component tests `apps/web/tests/analysis-flow.spec.ts`.
 - [ ] T010 [US2] Playwright `e2e/us018-flow.spec.ts`: Q4 (12 months, one month cross-checked with Übersicht › Transaktionen, transfer neutral, saving as "gespart"), Q5 (drill-down address and list).
 
 ## Phase 4: User Story 3 – Verträge (P2)

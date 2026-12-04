@@ -1254,6 +1254,17 @@
     "split": {
       "title": "Aufteilung nach Konto",
       "hint": "Ein Klick auf ein Konto setzt den Kontofilter."
+    },
+    "flow": {
+      "chart": "Einnahmen und Ausgaben pro Monat",
+      "table": "Monate",
+      "month": "Monat",
+      "income": "Einnahmen",
+      "consumption": "Ausgaben",
+      "saved": "Gespart",
+      "saldo": "Saldo",
+      "yoy": "ggü. Vorjahr",
+      "yoyExpenses": "Ausgaben"
     }
   }
 }

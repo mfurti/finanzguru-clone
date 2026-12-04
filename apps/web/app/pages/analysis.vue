@@ -9,7 +9,10 @@ import type { SectionNavItem } from '~/components/common/SectionNav.vue'
 const { t } = useI18n()
 const route = useRoute()
 
-const VIEWS = [['overview', '/analysis']] as const
+const VIEWS = [
+  ['overview', '/analysis'],
+  ['flow', '/analysis/flow'],
+] as const
 
 const keep = computed(() => {
   const query: Record<string, string> = {}
