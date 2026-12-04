@@ -64,7 +64,7 @@ The owner wants to keep their contracts in one place, like in Finanzguru: rent, 
 
 **Why this priority**: The owner explicitly asked for contracts; the Prognose needs them for expected fixed costs.
 
-**Independent Test**: Take over the suggestion "Streaming, monthly 13,99 €" as a contract: it appears under "Aktiv" in the area "Streaming & Abos" with its past payments linked; enter a phone contract by hand with start 01.02.2025, minimum term 24 months, notice 1 month: "kündbar bis 31.01.2027" is shown; an existing liability insurance appears in the list, marked "aus Versicherung".
+**Independent Test**: Take over the suggestion "Streaming, monthly 13,99 €" as a contract: it appears under "Aktiv" in the area "Streaming & Abos" with its past payments linked; enter a phone contract by hand with start 01.02.2025, minimum term 24 months, notice 1 month: "Vertragsende 31.01.2027, kündbar bis 31.12.2026" is shown; an existing liability insurance appears in the list, marked "aus Versicherung".
 
 **Acceptance Scenarios**:
 

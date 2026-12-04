@@ -23,7 +23,7 @@ pnpm test:e2e
 | Q4 | US2 | Geldfluss, 1J | 12 months; for one month compare income/expenses with Übersicht › Transaktionen of that month: 0 cent difference; a transfer between two own accounts is neither income nor expense; a depot saving appears as "gespart" |
 | Q5 | US2 | Select a month bar | Transactions open with that month and accounts |
 | Q6 | US3 | Verträge › Vorschläge › "Als Vertrag anlegen" for a demo subscription | Form prefilled; after saving it is under Aktiv with linked payments |
-| Q7 | US3 | New contract: start 01.02.2025, 24 months, notice 1 month | "kündbar bis 31.01.2027"; set the reminder lead time so the reminder is due: banner on Übersicht; dismiss it |
+| Q7 | US3 | New contract: start 01.02.2025, 24 months, notice 1 month | "Vertragsende 31.01.2027, kündbar bis 31.12.2026"; set the reminder lead time so the reminder is due: banner on Übersicht; dismiss it |
 | Q8 | US3 | Demo insurance | Listed under "Versicherungen", badge "aus Versicherung", no edit; totals include it |
 | Q9 | US3 | Unlink a payment, mark a contract as cancelled with a past end date | Payment leaves the list; contract moves to Gekündigt and leaves the totals |
 | Q10 | US4 | Prognose, Dieser Monat | Table with Ist/erwartet/Monat; expected balance with range; chart with lowest point; label "Schätzung" |
