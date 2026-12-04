@@ -1,4 +1,7 @@
 import type { InsuranceType, PremiumInterval } from '@finance/shared'
+import { detectRecurring, normalizeCounterparty } from './recurring'
+
+export { normalizeCounterparty } from './recurring'
 
 /** An outgoing booking in a Versicherung category (amount negative, cents). */
 export interface InsuranceBooking {
@@ -20,14 +23,6 @@ export interface InsuranceSuggestion {
   lastDate: string
 }
 
-/** Gap in days per interval with the tolerance accepted around it. */
-const INTERVALS: [PremiumInterval, number, number][] = [
-  ['monthly', 23, 38],
-  ['quarterly', 80, 100],
-  ['semiannual', 170, 195],
-  ['annual', 350, 380],
-]
-
 const TYPES: [RegExp, InsuranceType][] = [
   [/kranken/i, 'health'],
   [/risiko|lebensvers/i, 'term_life'],
@@ -37,17 +32,6 @@ const TYPES: [RegExp, InsuranceType][] = [
   [/kfz|auto/i, 'car'],
   [/rechtsschutz/i, 'legal'],
 ]
-
-/** Lower case, letters and digits only: "R+V Lebensversicherung AG" → "rvlebensversicherungag". */
-export function normalizeCounterparty(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9äöüß]/g, '')
-    .slice(0, 150)
-}
-
-const days = (from: string, to: string) =>
-  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
 
 /**
  * Recurring insurance payments (012 P14): bookings of the same counterparty, at least two,
@@ -60,39 +44,35 @@ export function detectInsuranceSuggestions(
   dismissed: ReadonlySet<string>,
 ): InsuranceSuggestion[] {
   const known = existingProviders.map(normalizeCounterparty).filter(Boolean)
-  const groups = new Map<string, InsuranceBooking[]>()
+  const categories = new Map<string, string>()
   for (const booking of bookings) {
-    if (!booking.counterparty || booking.amountCents >= 0) continue
+    if (!booking.counterparty) continue
     const name = normalizeCounterparty(booking.counterparty)
-    if (!name) continue
-    groups.set(name, [...(groups.get(name) ?? []), booking])
+    categories.set(name, `${categories.get(name) ?? ''} ${booking.categoryName ?? ''}`)
   }
-
-  const result: InsuranceSuggestion[] = []
-  for (const [name, list] of groups) {
-    if (list.length < 2) continue
-    if (known.some((provider) => provider.includes(name) || name.includes(provider))) continue
-    const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date))
-    const gaps = sorted.slice(1).map((booking, i) => days(sorted[i]!.date, booking.date))
-    const interval = INTERVALS.find(([, min, max]) => gaps.every((gap) => gap >= min && gap <= max))
-    if (!interval) continue
-    const last = sorted.at(-1)!
-    const amount = Math.abs(last.amountCents)
-    if (sorted.some((booking) => Math.abs(Math.abs(booking.amountCents) - amount) > amount * 0.1))
-      continue
-    const key = `${name}:${interval[0]}`
-    if (dismissed.has(key)) continue
-    const category = sorted.map((booking) => booking.categoryName ?? '').join(' ')
-    result.push({
+  return detectRecurring(
+    bookings.map((booking) => ({ ...booking })),
+    { minCount: 2, direction: 'out', whole: true },
+  )
+    .filter(
+      (series) =>
+        !known.some(
+          (provider) =>
+            provider.includes(series.normalized) || series.normalized.includes(provider),
+        ),
+    )
+    .map((series) => ({ series, key: `${series.normalized}:${series.interval}` }))
+    .filter(({ key }) => !dismissed.has(key))
+    .map(({ series, key }) => ({
       key,
-      counterparty: last.counterparty!,
-      amountCents: amount,
-      interval: interval[0],
-      type: TYPES.find(([pattern]) => pattern.test(category))?.[1] ?? 'other',
-      count: sorted.length,
-      firstDate: sorted[0]!.date,
-      lastDate: last.date,
-    })
-  }
-  return result.sort((a, b) => b.amountCents - a.amountCents)
+      counterparty: series.counterparty,
+      amountCents: series.amountCents,
+      interval: series.interval,
+      type:
+        TYPES.find(([pattern]) => pattern.test(categories.get(series.normalized) ?? ''))?.[1] ??
+        'other',
+      count: series.count,
+      firstDate: series.firstDate,
+      lastDate: series.lastDate,
+    }))
 }
