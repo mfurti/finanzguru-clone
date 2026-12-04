@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import {
+  type AnalysisFlow,
   type AnalysisOverview,
   type AnalysisQuery,
   type AnalysisRange,
@@ -158,5 +159,13 @@ export class AccountAnalysisService {
       expectedMonthEndCents: null,
       history: downsample(history),
     }
+  }
+
+  /** Months of the range, oldest first, with prior-year changes (018 US2). */
+  flow(query: AnalysisQuery, today = todayIso()): AnalysisFlow {
+    const ids = this.bankAccounts(query.accounts).map((acc) => acc.id)
+    const periods = this.months(this.rangeFrom(query.range, ids, today), today)
+    const txs = this.bookings(ids, addMonths(periods[0]!.from, -12), today)
+    return { months: monthRows(txs, this.categories(), periods, today, this.startDay()) }
   }
 }

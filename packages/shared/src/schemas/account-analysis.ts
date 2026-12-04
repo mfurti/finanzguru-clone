@@ -38,3 +38,23 @@ export const analysisOverview = z.object({
   ),
 })
 export type AnalysisOverview = z.infer<typeof analysisOverview>
+
+/** One month of `GET /api/account-analysis/flow` (018 US2). */
+export const flowMonth = z.object({
+  label: z.string(),
+  from: isoDate,
+  to: isoDate,
+  incomeCents: cents,
+  consumptionCents: cents,
+  savedCents: cents,
+  saldoCents: cents,
+  savingsRate: nullableRate,
+  /** Change against the same month a year earlier; null without a base. */
+  incomeChange: nullableRate,
+  consumptionChange: nullableRate,
+  isCurrent: z.boolean(),
+})
+export type FlowMonth = z.infer<typeof flowMonth>
+
+export const analysisFlow = z.object({ months: z.array(flowMonth) })
+export type AnalysisFlow = z.infer<typeof analysisFlow>
