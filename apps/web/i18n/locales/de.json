@@ -6,6 +6,7 @@
   "nav": {
     "label": "Hauptnavigation",
     "overview": "Übersicht",
+    "analysis": "Analyse",
     "investments": "Investments",
     "budget": "Budget",
     "insurance": "Versicherung"
@@ -1211,6 +1212,28 @@
       "development": "Entwicklungsversion",
       "available": "Update verfügbar",
       "current": "Aktuell"
+    }
+  },
+  "accountAnalysis": {
+    "views": {
+      "overview": "Überblick",
+      "flow": "Geldfluss",
+      "forecast": "Prognose",
+      "contracts": "Verträge",
+      "counterparties": "Gegenparteien",
+      "interest": "Zinsen & Gebühren"
+    },
+    "range": {
+      "label": "Zeitraum",
+      "6m": "6M",
+      "1y": "1J",
+      "3y": "3J",
+      "max": "Max"
+    },
+    "empty": {
+      "title": "Noch keine Bankkonten",
+      "description": "Die Analyse wertet Girokonto, Tagesgeld, Kreditkarte und Bargeld aus. Lege ein Konto an oder verbinde deine Bank.",
+      "action": "Konto hinzufügen"
     }
   }
 }

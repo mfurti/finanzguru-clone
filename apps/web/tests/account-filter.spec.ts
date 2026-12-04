@@ -52,6 +52,17 @@ describe('AccountFilter (012 T007)', () => {
     expect(wrapper.text()).not.toContain('Verrechnung')
   })
 
+  it('offers only bank accounts in Analyse (018 T005)', async () => {
+    const wrapper = await mountSuspended(AccountFilter, {
+      route: '/analysis',
+      global: { stubs },
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Giro'), { timeout: 5000 })
+    expect(wrapper.text()).toContain('Alle Konten')
+    expect(wrapper.text()).not.toContain('Depot')
+    expect(wrapper.text()).not.toContain('Verrechnung')
+  })
+
   it('offers all accounts elsewhere', async () => {
     const wrapper = await mountSuspended(AccountFilter, {
       route: '/transactions',
