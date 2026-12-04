@@ -44,7 +44,12 @@ export const DEFAULT_CATEGORIES: readonly CategorySeed[] = [
     color: 'amber',
     children: ['Risiko-Lebensversicherung'],
   },
-  { name: 'Bank und Kredit', kind: 'expense', color: 'slate', children: ['Kontoführung'] },
+  {
+    name: 'Bank und Kredit',
+    kind: 'expense',
+    color: 'slate',
+    children: ['Kontoführung', 'Kreditzinsen'],
+  },
   {
     name: 'Gesundheit und Wellness',
     kind: 'expense',
@@ -61,7 +66,7 @@ export const DEFAULT_CATEGORIES: readonly CategorySeed[] = [
     name: 'Einnahmen',
     kind: 'income',
     color: 'green',
-    children: ['Gehalt', 'Sonstige Einnahmen'],
+    children: ['Gehalt', 'Sonstige Einnahmen', 'Zinsen'],
   },
   { name: 'Umbuchung', kind: 'transfer', color: 'neutral' },
 ]
@@ -87,6 +92,8 @@ export const DEFAULT_CATEGORY_ICONS: Readonly<Record<string, string>> = {
   'Risiko-Lebensversicherung': 'shield',
   'Bank und Kredit': 'landmark',
   Kontoführung: 'receipt',
+  Kreditzinsen: 'landmark',
+  Zinsen: 'hand-coins',
   'Gesundheit und Wellness': 'heart-pulse',
   'Arznei- und Heilmittel': 'pill',
   'Freizeit, Hobbies und Soziales': 'dumbbell',

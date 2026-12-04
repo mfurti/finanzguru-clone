@@ -39,6 +39,22 @@ export const DEFAULT_RULES: readonly DefaultRule[] = [
     category: 'Bank und Kredit › Kontoführung',
   },
   {
+    words: ['habenzins', 'habenzinsen', 'zinsgutschrift'],
+    category: 'Einnahmen › Zinsen',
+    sign: 'any',
+  },
+  {
+    words: [
+      'sollzins',
+      'sollzinsen',
+      'dispozins',
+      'dispozinsen',
+      'überziehungszins',
+      'ueberziehungszins',
+    ],
+    category: 'Bank und Kredit › Kreditzinsen',
+  },
+  {
     words: ['telekom', 'vodafone', 'o2', 'telefonica', 'congstar', '1&1', 'freenet'],
     category: 'Lebenshaltung › Handy',
   },

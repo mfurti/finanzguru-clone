@@ -28,6 +28,15 @@ const categoryOf = (tx: ReturnType<typeof expense>, rules: Rule[] = defaults) =>
   categorize(tx, rules, new Set()).categoryId
 
 describe('built-in merchant rules (010 T010)', () => {
+  it('books interest credits and overdraft interest (018 R14)', () => {
+    expect(
+      categoryOf({ ...expense('Sparkasse', 'Zinsgutschrift Tagesgeld'), amountCents: 870 }),
+    ).toBe('Einnahmen › Zinsen')
+    expect(categoryOf(expense('Sparkasse', 'Sollzinsen 10/2026'))).toBe(
+      'Bank und Kredit › Kreditzinsen',
+    )
+  })
+
   it('every rule points to a category of the default tree', () => {
     expect(DEFAULT_RULES.filter((rule) => !paths.has(rule.category))).toEqual([])
     expect(defaults).toHaveLength(DEFAULT_RULES.length * 2)

@@ -55,8 +55,22 @@ describe('owner settings (014 T002)', () => {
     [{ startPage: 'nowhere' }],
     [{ refreshSchedule: { mode: 'daily', time: '6 Uhr', hours: 6 } }],
     [{ somethingElse: true }],
+    [{ forecastLowerLimitCents: -1 }],
+    [{ forecastLowerLimitCents: 12.5 }],
   ])('rejects %o with 400', async (payload) => {
     expect((await call('PATCH', payload)).statusCode).toBe(400)
+  })
+
+  it('stores and clears the forecast lower limit (018 T001)', async () => {
+    expect(
+      (await call('PATCH', { forecastLowerLimitCents: 20000 })).json<OwnerSettings>(),
+    ).toMatchObject({
+      forecastLowerLimitCents: 20000,
+    })
+    expect(
+      (await call('PATCH', { forecastLowerLimitCents: null })).json<OwnerSettings>()
+        .forecastLowerLimitCents,
+    ).toBeNull()
   })
 
   it('falls back to the default for an unreadable stored value', async () => {

@@ -46,6 +46,8 @@ export const ownerSettings = z
     updateCheck: z.boolean(),
     /** Version the owner hid the update hint for (016 US3). */
     updateHintDismissed: releaseVersion.nullable(),
+    /** Prognose warns when the expected balance falls below this (018 US4); null = no limit. */
+    forecastLowerLimitCents: z.number().int().min(0).max(100_000_000_00).nullable(),
   })
   .strict()
 export type OwnerSettings = z.infer<typeof ownerSettings>
@@ -66,6 +68,7 @@ export const DEFAULT_OWNER_SETTINGS: OwnerSettings = {
   archivedInSums: false,
   updateCheck: true,
   updateHintDismissed: null,
+  forecastLowerLimitCents: null,
 }
 
 /** PATCH body: any subset of the settings. */
