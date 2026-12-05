@@ -26,6 +26,12 @@ const tabs = computed<NavigationMenuItem[]>(() => [
     active: ['/', '/accounts', '/transactions'].includes(route.path),
   },
   {
+    label: t('nav.analysis'),
+    icon: 'i-lucide-chart-line',
+    to: withFilter('/analysis'),
+    active: route.path.startsWith('/analysis'),
+  },
+  {
     label: t('nav.investments'),
     icon: 'i-lucide-chart-no-axes-column',
     to: withFilter('/investments'),

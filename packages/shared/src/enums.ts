@@ -96,6 +96,35 @@ export type InsuranceType = (typeof INSURANCE_TYPES)[number]
 export const PREMIUM_INTERVALS = ['monthly', 'quarterly', 'semiannual', 'annual'] as const
 export type PremiumInterval = (typeof PREMIUM_INTERVALS)[number]
 
+/** Bank accounts analysed in Analyse (018 R1); depots and broker cash stay in Investments. */
+export const BANK_ACCOUNT_TYPES = ['checking', 'savings', 'credit_card', 'cash'] as const
+
+/** Areas of a contract (018 data-model); insurance is never stored as a contract. */
+export const CONTRACT_AREAS = [
+  'housing',
+  'telecom',
+  'streaming',
+  'leisure',
+  'education',
+  'mobility',
+  'energy',
+  'loans',
+  'other',
+] as const
+export type ContractArea = (typeof CONTRACT_AREAS)[number]
+
+/** Money flow of a contract or expected amount: `out` = payment, `in` = regular income. */
+export const MONEY_DIRECTIONS = ['out', 'in'] as const
+export type MoneyDirection = (typeof MONEY_DIRECTIONS)[number]
+
+/** After the minimum term: cancellable monthly, or extended by `renewal_months`. */
+export const CONTRACT_RENEWALS = ['monthly', 'extend'] as const
+export type ContractRenewal = (typeof CONTRACT_RENEWALS)[number]
+
+/** Owner correction of an automatic payment link (018 R6). */
+export const CONTRACT_LINK_MODES = ['linked', 'unlinked'] as const
+export type ContractLinkMode = (typeof CONTRACT_LINK_MODES)[number]
+
 /** Overview widgets in their default order (dashboard_layout.widget_key). */
 export const WIDGET_KEYS = [
   'networth',

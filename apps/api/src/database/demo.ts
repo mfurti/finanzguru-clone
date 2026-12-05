@@ -12,6 +12,7 @@ import type { AppDatabase } from './drizzle.module'
 import {
   account,
   category,
+  contract,
   customGroup,
   customGrouping,
   customGroupMember,
@@ -423,6 +424,7 @@ export function seedDemo(db: Db, today = todayIso()): DemoResult {
         .values(visible.slice(i, i + 500))
         .run()
 
+    seedDemoContracts(tx, checkingId)
     seedDemoAnalysis(tx, instrumentIds)
     seedDemoTaxes(tx, broker.id)
     seedDemoBenchmark(tx)
@@ -633,4 +635,38 @@ function seedDemoBenchmark(tx: Pick<Db, 'insert'>): void {
   // Demo watchlist (US6) with the benchmark.
   const list = tx.insert(watchlist).values({ name: 'Beobachten', position: 0 }).returning().get()
   tx.insert(watchlistEntry).values({ watchlistId: list.id, instrumentId: id, position: 0 }).run()
+}
+
+/**
+ * Demo contracts (018 US3): rent and phone contracts matching the demo bookings, so Verträge
+ * shows linked payments and – for the utility and the salary series – suggestions. The demo
+ * insurance payments stay without a contract: they are the insurance suggestion (012 P14).
+ * Synthetic names and amounts only.
+ */
+function seedDemoContracts(tx: Pick<Db, 'insert'>, checkingId: string): void {
+  tx.insert(contract)
+    .values([
+      {
+        name: 'Miete',
+        counterparty: 'Demo Hausverwaltung',
+        area: 'housing',
+        amountCents: 85000,
+        interval: 'monthly',
+        accountId: checkingId,
+        startDate: addMonths(DEMO_START, 1),
+        noticeMonths: 3,
+      },
+      {
+        name: 'Mobilfunk',
+        counterparty: 'Demo Mobilfunk',
+        area: 'telecom',
+        amountCents: 4888,
+        interval: 'monthly',
+        accountId: checkingId,
+        startDate: addMonths(DEMO_END, -20),
+        minimumTermMonths: 24,
+        noticeMonths: 1,
+      },
+    ])
+    .run()
 }

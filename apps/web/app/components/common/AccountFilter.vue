@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AccountDto } from '@finance/shared'
+import { type AccountDto, BANK_ACCOUNT_TYPES } from '@finance/shared'
 
 const { selected, isAll, toggle, reset } = useAccountFilter()
 const { t } = useI18n()
@@ -12,12 +12,16 @@ const { data: accounts } = useApi<AccountDto[]>('/api/accounts', {
 /** Investments offer only portfolios (depots), like the reference's "Alle Portfolios" (012 P15). */
 const route = useRoute()
 const portfoliosOnly = computed(() => route.path.startsWith('/investments'))
+/** Analyse offers only bank accounts (018 R1). */
+const bankOnly = computed(() => route.path.startsWith('/analysis'))
+const BANK_TYPES: ReadonlySet<string> = new Set(BANK_ACCOUNT_TYPES)
 const visibleAccounts = computed(() =>
   (accounts.value ?? []).filter(
     (account) =>
       !account.isHidden &&
       !account.archivedAt &&
-      (!portfoliosOnly.value || account.type === 'depot'),
+      (!portfoliosOnly.value || account.type === 'depot') &&
+      (!bankOnly.value || BANK_TYPES.has(account.type)),
   ),
 )
 const shownSelection = computed(() =>

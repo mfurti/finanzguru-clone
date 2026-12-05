@@ -40,6 +40,10 @@ import {
   ASSESSMENTS,
   FUND_TYPES,
   WEIGHT_DIMENSIONS,
+  CONTRACT_AREAS,
+  CONTRACT_LINK_MODES,
+  CONTRACT_RENEWALS,
+  MONEY_DIRECTIONS,
 } from '@finance/shared'
 
 const id = () =>
@@ -842,3 +846,108 @@ export const schema = {
   quote,
   ruleSuggestion,
 }
+
+// --- Feature 018: contracts and forecast (data-model.md) ---
+
+/** Contract of the owner (018 US3), e.g. rent, phone, streaming; insurance lives in its own table. */
+export const contract = sqliteTable(
+  'contract',
+  {
+    id: id(),
+    name: text('name').notNull(),
+    /** Matched normalized against booking counterparties (018 R4/R6). */
+    counterparty: text('counterparty').notNull(),
+    area: text('area', { enum: CONTRACT_AREAS }).notNull(),
+    categoryId: text('category_id').references(() => category.id, { onDelete: 'set null' }),
+    amountCents: integer('amount_cents').notNull(),
+    direction: text('direction', { enum: MONEY_DIRECTIONS }).notNull().default('out'),
+    interval: text('interval', { enum: PREMIUM_INTERVALS }).notNull(),
+    /** Null = any bank account. */
+    accountId: text('account_id').references(() => account.id, { onDelete: 'set null' }),
+    startDate: text('start_date').notNull(),
+    minimumTermMonths: integer('minimum_term_months'),
+    noticeMonths: integer('notice_months').notNull().default(0),
+    renewal: text('renewal', { enum: CONTRACT_RENEWALS }).notNull().default('monthly'),
+    renewalMonths: integer('renewal_months'),
+    contractNumber: text('contract_number'),
+    note: text('note'),
+    reminderDays: integer('reminder_days').notNull().default(14),
+    /** The "kündbar bis" date whose reminder the owner dismissed (018 R8). */
+    reminderDismissedFor: text('reminder_dismissed_for'),
+    cancelledAt: text('cancelled_at'),
+    endDate: text('end_date'),
+    createdAt: text('created_at').notNull().default(nowIso),
+  },
+  (t) => [
+    check('contract_name_len', sql`length(${t.name}) BETWEEN 1 AND 80`),
+    check('contract_counterparty_len', sql`length(${t.counterparty}) BETWEEN 1 AND 200`),
+    check('contract_area', inList('area', CONTRACT_AREAS)),
+    check('contract_direction', inList('direction', MONEY_DIRECTIONS)),
+    check('contract_interval', inList('interval', PREMIUM_INTERVALS)),
+    check('contract_renewal', inList('renewal', CONTRACT_RENEWALS)),
+    check('contract_amount_positive', sql`${t.amountCents} > 0`),
+    check(
+      'contract_minimum_term',
+      sql`${t.minimumTermMonths} IS NULL OR ${t.minimumTermMonths} BETWEEN 1 AND 120`,
+    ),
+    check('contract_notice', sql`${t.noticeMonths} BETWEEN 0 AND 24`),
+    check(
+      'contract_renewal_months',
+      sql`(${t.renewal} = 'extend' AND ${t.renewalMonths} IS NOT NULL AND ${t.renewalMonths} BETWEEN 1 AND 60) OR (${t.renewal} = 'monthly' AND ${t.renewalMonths} IS NULL)`,
+    ),
+    check(
+      'contract_number_len',
+      sql`${t.contractNumber} IS NULL OR length(${t.contractNumber}) <= 60`,
+    ),
+    check('contract_note_len', sql`${t.note} IS NULL OR length(${t.note}) <= 2000`),
+    check('contract_reminder_days', sql`${t.reminderDays} BETWEEN 0 AND 90`),
+    check('contract_cancel_end', sql`${t.cancelledAt} IS NULL OR ${t.endDate} IS NOT NULL`),
+  ],
+)
+
+/** Owner corrections of automatic contract payment links (018 R6). */
+export const contractPaymentLink = sqliteTable(
+  'contract_payment_link',
+  {
+    contractId: text('contract_id')
+      .notNull()
+      .references(() => contract.id, { onDelete: 'cascade' }),
+    transactionId: text('transaction_id')
+      .notNull()
+      .references(() => transaction.id, { onDelete: 'cascade' }),
+    mode: text('mode', { enum: CONTRACT_LINK_MODES }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.contractId, t.transactionId] }),
+    check('contract_link_mode', inList('mode', CONTRACT_LINK_MODES)),
+  ],
+)
+
+/** Contract suggestions the owner ignored; key = counterparty|direction|interval (018 R4). */
+export const contractSuggestionDismissal = sqliteTable(
+  'contract_suggestion_dismissal',
+  {
+    key: text('key').primaryKey(),
+    dismissedAt: text('dismissed_at').notNull().default(nowIso),
+  },
+  (t) => [check('contract_dismissal_key_len', sql`length(${t.key}) BETWEEN 1 AND 250`)],
+)
+
+/** One-off amount the owner expects (018 US4), part of the Prognose until matched or expired. */
+export const expectedAmount = sqliteTable(
+  'expected_amount',
+  {
+    id: id(),
+    label: text('label').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    direction: text('direction', { enum: MONEY_DIRECTIONS }).notNull(),
+    date: text('date').notNull(),
+    accountId: text('account_id').references(() => account.id, { onDelete: 'set null' }),
+    createdAt: text('created_at').notNull().default(nowIso),
+  },
+  (t) => [
+    check('expected_label_len', sql`length(${t.label}) BETWEEN 1 AND 80`),
+    check('expected_amount_positive', sql`${t.amountCents} > 0`),
+    check('expected_direction', inList('direction', MONEY_DIRECTIONS)),
+  ],
+)

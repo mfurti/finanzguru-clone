@@ -66,5 +66,6 @@ const route = useRoute()
       </div>
     </UCard>
     <CategoryList />
+    <BudgetsPanel />
   </section>
 </template>

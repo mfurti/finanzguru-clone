@@ -66,6 +66,7 @@ async function saveLayout(next: WidgetLayoutItem[]): Promise<void> {
     Below 1024 px the columns dissolve (display: contents) and every card is ordered by its
     layout position; from 1024 px two fixed columns like the reference.
   -->
+    <ContractReminderBanner class="mb-3" />
     <div class="space-y-3" data-testid="dashboard">
       <component
         :is="WIDGETS[item.widgetKey]"

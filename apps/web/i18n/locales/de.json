@@ -6,6 +6,7 @@
   "nav": {
     "label": "Hauptnavigation",
     "overview": "Übersicht",
+    "analysis": "Analyse",
     "investments": "Investments",
     "budget": "Budget",
     "insurance": "Versicherung"
@@ -554,14 +555,16 @@
       "delete": "Budget löschen"
     },
     "nav": {
-      "analysis": "Analyse",
+      "analysis": "Kategorien & Budgets",
       "sankey": "Sankey",
       "budgets": "Budgets"
     },
     "chart": {
       "title": "Verteilung",
       "total": "Gesamt"
-    }
+    },
+    "ofBudget": "von {budget}",
+    "setBudget": "Budget für {name} festlegen"
   },
   "categories": {
     "title": "Kategorien",
@@ -915,7 +918,8 @@
     "deleteConfirm": "Budget „{name}“ löschen?",
     "empty": "Noch keine Budgets",
     "emptyTitle": "Leg dein erstes Budget an",
-    "emptyInfo": "Lege ein Budget an, um Ausgaben je Kategorie zu begrenzen."
+    "emptyInfo": "Lege ein Budget an, um Ausgaben je Kategorie zu begrenzen.",
+    "emptyHint": "Noch keine Budgets. Lege eines an oder tippe in der Kategorienliste auf ＋."
   },
   "categoryDetail": {
     "history": "Verlauf (12 Monate)",
@@ -1212,5 +1216,237 @@
       "available": "Update verfügbar",
       "current": "Aktuell"
     }
+  },
+  "accountAnalysis": {
+    "views": {
+      "overview": "Überblick",
+      "flow": "Geldfluss",
+      "forecast": "Prognose",
+      "contracts": "Verträge",
+      "counterparties": "Gegenparteien",
+      "interest": "Zinsen & Gebühren"
+    },
+    "range": {
+      "label": "Zeitraum",
+      "6m": "6M",
+      "1y": "1J",
+      "3y": "3J",
+      "max": "Max"
+    },
+    "empty": {
+      "title": "Noch keine Bankkonten",
+      "description": "Die Analyse wertet Girokonto, Tagesgeld, Kreditkarte und Bargeld aus. Lege ein Konto an oder verbinde deine Bank.",
+      "action": "Konto hinzufügen"
+    },
+    "kpi": {
+      "total": "Kontostand gesamt",
+      "change": "Veränderung im Zeitraum",
+      "income": "Ø Einnahmen / Monat",
+      "consumption": "Ø Ausgaben / Monat",
+      "savingsRate": "Sparquote",
+      "savingsRateInfo": "Anteil der Einnahmen, der nicht ausgegeben wurde: (Einnahmen − Ausgaben) ÷ Einnahmen. Sparraten ins Depot zählen als gespart.",
+      "reserve": "Notgroschen",
+      "reserveInfo": "Kontostand geteilt durch die durchschnittlichen Ausgaben pro Monat.",
+      "months": "{n} Monate",
+      "monthEnd": "Erwartet am Monatsende"
+    },
+    "chart": {
+      "balance": "Kontostand",
+      "total": "Summe"
+    },
+    "split": {
+      "title": "Aufteilung nach Konto",
+      "hint": "Ein Klick auf ein Konto setzt den Kontofilter."
+    },
+    "flow": {
+      "chart": "Einnahmen und Ausgaben pro Monat",
+      "table": "Monate",
+      "month": "Monat",
+      "income": "Einnahmen",
+      "consumption": "Ausgaben",
+      "saved": "Gespart",
+      "saldo": "Saldo",
+      "yoy": "ggü. Vorjahr",
+      "yoyExpenses": "Ausgaben"
+    }
+  },
+  "contracts": {
+    "add": "Vertrag anlegen",
+    "edit": "Vertrag bearbeiten",
+    "tabs": {
+      "active": "Aktiv",
+      "cancelled": "Gekündigt",
+      "suggestions": "Vorschläge"
+    },
+    "areas": {
+      "housing": "Wohnen",
+      "telecom": "Mobilfunk & Internet",
+      "streaming": "Streaming & Abos",
+      "leisure": "Sport & Freizeit",
+      "education": "Bildung",
+      "mobility": "Mobilität",
+      "energy": "Energie",
+      "loans": "Kredite",
+      "other": "Sonstiges",
+      "insurance": "Versicherungen"
+    },
+    "summary": {
+      "monthly": "Verträge pro Monat",
+      "yearly": "pro Jahr",
+      "incomeShare": "Anteil an Einnahmen",
+      "cancellableSoon": "Kündbar in den nächsten 60 Tagen"
+    },
+    "byArea": "Nach Bereich",
+    "perMonthHint": "Beträge auf den Monat umgerechnet.",
+    "columns": {
+      "name": "Vertrag",
+      "area": "Bereich",
+      "interval": "Rhythmus",
+      "amount": "Betrag",
+      "monthly": "pro Monat",
+      "next": "Nächste Zahlung",
+      "cancellableBy": "Kündbar bis"
+    },
+    "empty": "Keine Verträge.",
+    "fromInsurance": "aus Versicherung",
+    "pricier": "teurer",
+    "cheaper": "günstiger",
+    "endsOn": "endet {date}",
+    "form": {
+      "name": "Name",
+      "counterparty": "Empfänger / Zahler",
+      "area": "Bereich",
+      "direction": "Richtung",
+      "out": "Ausgabe",
+      "in": "Regelmäßige Einnahme",
+      "amount": "Betrag",
+      "interval": "Rhythmus",
+      "account": "Konto",
+      "anyAccount": "Beliebiges Konto",
+      "start": "Beginn",
+      "minimumTerm": "Mindestlaufzeit (Monate)",
+      "notice": "Kündigungsfrist (Monate)",
+      "renewal": "Danach",
+      "renewalMonthly": "monatlich kündbar",
+      "renewalExtend": "verlängert sich",
+      "renewalMonths": "Verlängerung um (Monate)",
+      "reminderDays": "Erinnerung (Tage vorher)",
+      "contractNumber": "Vertragsnummer",
+      "note": "Notiz",
+      "preview": "Vertragsende {end}, kündbar bis {by}"
+    },
+    "detail": {
+      "months": "{n} Monate",
+      "extends": "verlängert sich um {n} Monate",
+      "perMonth": "pro Monat",
+      "end": "Vertragsende {date}",
+      "priceChange": "seit {date}:",
+      "payments": "Zahlungen",
+      "noPayments": "Noch keine Zahlungen zugeordnet.",
+      "unlink": "Zuordnung lösen",
+      "cancelTitle": "Gekündigt?",
+      "endDate": "Vertragsende",
+      "markCancelled": "Als gekündigt markieren",
+      "confirmDelete": "Wirklich löschen"
+    },
+    "suggestions": {
+      "empty": "Keine neuen Vorschläge.",
+      "count": "{n} Zahlungen seit {date}",
+      "accept": "Als Vertrag anlegen",
+      "dismiss": "Ignorieren",
+      "rule": "Ein Vorschlag erscheint, wenn derselbe Empfänger mindestens 3-mal im gleichen Rhythmus bucht und die Beträge höchstens 10 % auseinanderliegen."
+    },
+    "reminder": {
+      "title": "{name}: kündbar bis {date}",
+      "description": "Sonst läuft der Vertrag über das Vertragsende am {date} hinaus weiter.",
+      "open": "Ansehen",
+      "dismiss": "Erledigt"
+    }
+  },
+  "forecast": {
+    "scope": {
+      "month": "Dieser Monat",
+      "year": "Dieses Jahr"
+    },
+    "estimate": "Schätzung",
+    "table": "Einnahmen-Überschuss-Rechnung {period}",
+    "actual": "Ist bis heute",
+    "expected": "noch erwartet",
+    "total": "Gesamt",
+    "on": "ca. {date}",
+    "rows": {
+      "fixed": "Verträge (Fixkosten)",
+      "variable": "Variable Ausgaben",
+      "saving": "Sparrate ins Depot"
+    },
+    "income": "Einnahmen",
+    "expenses": "Ausgaben",
+    "surplus": "Überschuss",
+    "savingHint": "Die Sparrate ins Depot senkt den Kontostand, ist aber keine Ausgabe.",
+    "chart": "Kontostand",
+    "range": "Spanne",
+    "legend": {
+      "actual": "Ist",
+      "expected": "erwartet",
+      "lowest": "tiefster Stand"
+    },
+    "today": "Kontostand heute",
+    "expectedOn": "Erwartet am {date}",
+    "expectedSurplus": "Erwarteter Überschuss {period}",
+    "lowest": "Tiefster Stand am {date}:",
+    "limitWarning": "Der Kontostand fällt voraussichtlich am {date} unter deinen Grenzwert.",
+    "missing": {
+      "variable": "Für die variablen Ausgaben fehlt noch ein vollständiger Monat; sie sind nicht geschätzt.",
+      "income": "Es sind noch keine regelmäßigen Einnahmen bekannt.",
+      "fewMonths": "Die variablen Ausgaben beruhen erst auf {n} vollständigen Monaten."
+    },
+    "amount": {
+      "list": "Erwartete Beträge",
+      "add": "Erwarteter Betrag",
+      "empty": "Trage einmalige Beträge ein, z. B. Weihnachtsgeld oder eine Rückzahlung.",
+      "title": "Erwarteter Betrag",
+      "label": "Bezeichnung",
+      "direction": "Art",
+      "in": "Einnahme",
+      "out": "Ausgabe",
+      "amount": "Betrag",
+      "date": "Datum"
+    },
+    "limit": {
+      "title": "Grenzwert",
+      "label": "Warnen unter",
+      "hint": "Fällt der erwartete Kontostand darunter, erscheint ein Hinweis mit Datum."
+    },
+    "how": {
+      "title": "So wird gerechnet",
+      "income": "Erwartete Einnahmen: regelmäßige Eingänge, die in diesem Zeitraum noch fehlen, mit ihrem üblichen Tag, und deine erwarteten Beträge.",
+      "fixed": "Erwartete Fixkosten: aktive Verträge und Versicherungen, die noch nicht abgebucht wurden.",
+      "variable": "Variable Ausgaben: der übliche Betrag des Zeitraums (Ø der letzten 3 Monate) minus das schon Ausgegebene; die Spanne nimmt den günstigsten und den teuersten Monat der letzten 12.",
+      "balance": "Erwarteter Kontostand: heutiger Kontostand plus erwartete Einnahmen minus erwartete Ausgaben und Sparraten. Umbuchungen zwischen eigenen Konten heben sich auf."
+    }
+  },
+  "counterparties": {
+    "payees": "Wohin geht das Geld?",
+    "payers": "Woher kommt das Geld?",
+    "name": "Gegenpartei",
+    "count": "Anzahl",
+    "average": "Ø",
+    "sum": "Summe",
+    "empty": "Keine Buchungen im Zeitraum.",
+    "more": "{n} weitere anzeigen",
+    "less": "Weniger anzeigen",
+    "hint": "Ein Klick öffnet die Buchungen dieser Gegenpartei im Zeitraum. Umbuchungen und Sparraten ins Depot sind nicht enthalten."
+  },
+  "interest": {
+    "perYear": "Pro Jahr",
+    "year": "Jahr",
+    "interest": "Zinserträge",
+    "fees": "Kontoführung",
+    "credit": "Dispo-/Kreditzinsen",
+    "net": "Netto",
+    "feeAccounts": "Konten mit Gebühren in den letzten 12 Monaten",
+    "emptyTitle": "Noch keine Zinsen oder Gebühren",
+    "emptyDescription": "Gezählt werden Buchungen in den Kategorien {categories}.",
+    "basis": "Grundlage: {categories}."
   }
 }

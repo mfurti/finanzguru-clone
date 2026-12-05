@@ -162,6 +162,27 @@ async function main(): Promise<void> {
   console.log(`transactions table p95 max: ${worstTable} ms (target < 1000)`)
   console.log(`search p95 max: ${worstSearch} ms (target < 300)`)
 
+  // 018: every Analyse and contract endpoint, p95 over 20 runs (target < 500 ms each).
+  const ANALYSIS_CALLS = [
+    '/api/account-analysis/overview?range=max',
+    '/api/account-analysis/flow?range=max',
+    '/api/account-analysis/forecast',
+    '/api/account-analysis/forecast?scope=year',
+    '/api/account-analysis/counterparties?range=max',
+    '/api/account-analysis/interest',
+    '/api/contracts',
+    '/api/contracts/summary',
+    '/api/contracts/suggestions',
+    '/api/contracts/reminders',
+  ]
+  let worstAnalysis = 0
+  for (const url of ANALYSIS_CALLS) {
+    const ms = await p95(url)
+    worstAnalysis = Math.max(worstAnalysis, ms)
+    console.log(`  ${String(ms).padStart(5)} ms  p95 ${url}`)
+  }
+  console.log(`analysis p95 max: ${worstAnalysis} ms (target < 500)`)
+
   const csv = sparkasseCsv(50_000)
   const form = new FormData()
   form.append('file', new Blob([new Uint8Array(csv)]), 'perf.csv')
@@ -187,6 +208,7 @@ async function main(): Promise<void> {
   await app.close()
   const ok =
     overviewMs < 2000 &&
+    worstAnalysis < 500 &&
     Object.values(pageMs).every((ms) => ms < 2000) &&
     importMs < 30_000 &&
     job.imported === 50_000

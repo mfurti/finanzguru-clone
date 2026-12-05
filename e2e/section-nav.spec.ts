@@ -22,12 +22,12 @@ test.describe('section navigation', () => {
     await page.goto('/budget')
     await expect(page.getByTestId('section-nav')).toBeHidden()
     const menu = page.getByTestId('section-nav-menu')
-    await expect(menu).toHaveText(/Analyse/)
+    await expect(menu).toHaveText(/Kategorien & Budgets/)
 
     await menu.click()
-    await page.getByRole('menuitem', { name: 'Budgets' }).click()
-    await expect(page).toHaveURL(/\/budget\/budgets/)
-    await expect(page.getByTestId('section-nav-menu')).toHaveText(/Budgets/)
+    await page.getByRole('menuitem', { name: 'Sankey' }).click()
+    await expect(page).toHaveURL(/\/budget\/sankey/)
+    await expect(page.getByTestId('section-nav-menu')).toHaveText(/Sankey/)
   })
 
   test('Übersicht has Dashboard, Portfolios & Konten and Transaktionen', async ({ page }) => {

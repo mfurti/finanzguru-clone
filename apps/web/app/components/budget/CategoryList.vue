@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import type { CashflowCategories } from '@finance/shared'
+import type { BudgetsOverview, CashflowCategories } from '@finance/shared'
 import { formatEur, formatPct } from '~/utils/privacy'
 
-/** Expense/income categories of the period with counts, totals and pie chart (US5/US7); rows open the detail page (003 US3). */
+/**
+ * Expense/income categories of the period with counts, totals and pie chart (US5/US7); rows
+ * open the detail page (003 US3). Since 018 US5 expense rows also show their budget with a
+ * progress bar, or offer "＋ Budget" when none is set.
+ */
 const { t } = useI18n()
 const route = useRoute()
-const { query } = useBudgetPeriod()
+const { query, anchor } = useBudgetPeriod()
 const kind = ref<'expense' | 'income'>('expense')
 /** Category under the mouse, shared by list and pie chart (US7). */
 const hovered = ref<string | null>(null)
@@ -15,6 +19,28 @@ const { data } = await useApi<CashflowCategories>('/api/cashflow/categories', {
   query: computed(() => ({ ...query.value, kind: kind.value })),
   default: () => ({ totalCents: 0, count: 0, items: [] }),
 })
+
+const { data: budgets, refresh: refreshBudgets } = await useApi<BudgetsOverview>(
+  '/api/budgets/overview',
+  {
+    key: 'budgets-page',
+    query: { period: computed(() => anchor.value.slice(0, 7)) },
+  },
+)
+const budgetOf = (categoryId: string) =>
+  kind.value === 'expense'
+    ? budgets.value?.rows.find((row) => row.categoryId === categoryId)
+    : undefined
+const budgetOpen = ref(false)
+const budgetCategory = ref<string | null>(null)
+function setBudget(categoryId: string): void {
+  budgetCategory.value = categoryId
+  budgetOpen.value = true
+}
+async function budgetSaved(): Promise<void> {
+  await refreshBudgets()
+  await refreshNuxtData(['budgets', 'budgets-overview'])
+}
 
 const { colorOf: categoryColor, iconOf } = await useCategoryAppearance()
 type Item = CashflowCategories['items'][number]
@@ -117,10 +143,15 @@ watch([kind, query], () => (hovered.value = null))
             <UIcon name="i-lucide-chevron-right" class="size-4 text-muted" />
           </span>
         </li>
-        <li v-for="item in data!.items" :key="item.categoryId">
+        <li
+          v-for="item in data!.items"
+          :key="item.categoryId"
+          class="flex items-center"
+          :data-testid="`category-row-${item.categoryId}`"
+        >
           <button
             type="button"
-            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-(--app-card-hover) sm:px-6"
+            class="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-(--app-card-hover) sm:px-6"
             :class="{ 'bg-(--app-card-hover)': hovered === item.categoryId }"
             :data-testid="`category-${item.name}`"
             :data-hovered="hovered === item.categoryId || undefined"
@@ -130,14 +161,54 @@ watch([kind, query], () => (hovered.value = null))
           >
             <span class="flex min-w-0 items-center gap-3">
               <CategoryIcon :icon="iconOf(item.categoryId)" :color="colorOf(item)" />
-              <span class="truncate font-medium">{{ item.name }}</span>
-              <span class="text-muted">({{ item.count }})</span>
+              <span class="min-w-0">
+                <span class="flex items-center gap-1">
+                  <span class="truncate font-medium">{{ item.name }}</span>
+                  <span class="text-muted">({{ item.count }})</span>
+                </span>
+                <span
+                  v-if="budgetOf(item.categoryId)"
+                  class="mt-1 flex items-center gap-2 text-xs text-muted"
+                  :data-testid="`budget-progress-${item.categoryId}`"
+                >
+                  <span class="h-1.5 w-24 overflow-hidden rounded bg-elevated">
+                    <span
+                      class="block h-full rounded"
+                      :class="
+                        Number(budgetOf(item.categoryId)!.ratio) > 1 ? 'bg-error' : 'bg-primary'
+                      "
+                      :style="{
+                        width: `${Math.min(100, Math.round(Number(budgetOf(item.categoryId)!.ratio) * 100))}%`,
+                      }"
+                    />
+                  </span>
+                  <span :class="{ 'text-error': Number(budgetOf(item.categoryId)!.ratio) > 1 }">
+                    {{
+                      t('budget.ofBudget', {
+                        budget: formatEur(budgetOf(item.categoryId)!.limitCents),
+                      })
+                    }}
+                  </span>
+                </span>
+              </span>
             </span>
             <span class="flex shrink-0 items-center gap-2 tabular-nums">
               {{ display(item.totalCents) }}
               <UIcon name="i-lucide-chevron-right" class="size-4 text-muted" />
             </span>
           </button>
+          <UButton
+            v-if="kind === 'expense' && !budgetOf(item.categoryId)"
+            size="xs"
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-plus"
+            class="mr-2"
+            :aria-label="t('budget.setBudget', { name: item.name })"
+            :title="t('budget.setBudget', { name: item.name })"
+            :data-testid="`budget-set-${item.categoryId}`"
+            @click="setBudget(item.categoryId)"
+          />
         </li>
       </ul>
       <div class="flex items-center justify-center p-6">
@@ -152,5 +223,6 @@ watch([kind, query], () => (hovered.value = null))
         />
       </div>
     </div>
+    <BudgetFormModal v-model:open="budgetOpen" :category-id="budgetCategory" @saved="budgetSaved" />
   </UCard>
 </template>

@@ -9,6 +9,8 @@ import { AccountsModule } from './modules/accounts/accounts.module'
 import { AuthModule } from './modules/auth/auth.module'
 import { BudgetsModule } from './modules/budgets/budgets.module'
 import { CashflowModule } from './modules/cashflow/cashflow.module'
+import { AccountAnalysisModule } from './modules/account-analysis/account-analysis.module'
+import { ContractsModule } from './modules/contracts/contracts.module'
 import { CategoriesModule } from './modules/categories/categories.module'
 import { HealthModule } from './modules/health/health.module'
 import { ImportModule } from './modules/import/import.module'
@@ -93,6 +95,8 @@ import { AboutModule } from './modules/about/about.module'
     ImportModule,
     InvestmentsModule,
     CashflowModule,
+    AccountAnalysisModule,
+    ContractsModule,
     CategoriesModule,
     BudgetsModule,
     InsuranceModule,
