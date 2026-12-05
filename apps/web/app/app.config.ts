@@ -13,6 +13,16 @@ export default defineAppConfig({
         base: 'transition-[color,background-color,border-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100',
       },
     },
+    // Checkboxes (018 US9): a light row background and a subtle ring on the box while the
+    // pointer is over box or label. Tailwind 4's `hover:` only applies on devices with hover,
+    // so a tap leaves nothing behind.
+    // The focus ring of the base theme stays unchanged.
+    checkbox: {
+      slots: {
+        root: 'group/checkbox -mx-1 rounded-md px-1 transition-colors hover:bg-(--app-card-hover)',
+        base: 'transition-shadow group-hover/checkbox:ring-2 group-hover/checkbox:ring-primary/25',
+      },
+    },
     // Cards like the reference: own surface color, 16 px radius, no border, 24 px padding.
     card: {
       slots: {

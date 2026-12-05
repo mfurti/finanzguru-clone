@@ -98,7 +98,7 @@
 
 **Independent test**: quickstart Q17.
 
-- [ ] T028 [US9] `apps/web/app/app.config.ts` `ui.checkbox.slots` (root as `group` with rounded padding and `[@media(hover:hover)]:hover:bg-(--app-card-hover)`, box `[@media(hover:hover)]:group-hover:ring-2 ring-primary/25`, focus ring unchanged) (R11); custom checkbox rows in `BookingsTable.vue` selection and `CategoryWindow.vue` get the same classes; component test `apps/web/tests/checkbox-hover.spec.ts` (classes present on AccountFilter, ColumnsPanel, CustomizeModal, BookingsTable, CategoryWindow); Playwright case in `e2e/us018-checkbox-hover.spec.ts` (hover changes the row background in light and dark).
+- [X] T028 [US9] `apps/web/app/app.config.ts` `ui.checkbox.slots` (root as `group` with rounded padding and `[@media(hover:hover)]:hover:bg-(--app-card-hover)`, box `[@media(hover:hover)]:group-hover:ring-2 ring-primary/25`, focus ring unchanged) (R11); custom checkbox rows in `BookingsTable.vue` selection and `CategoryWindow.vue` get the same classes; component test `apps/web/tests/checkbox-hover.spec.ts` (classes present on AccountFilter, ColumnsPanel, CustomizeModal, BookingsTable, CategoryWindow); Playwright case in `e2e/us018-checkbox-hover.spec.ts` (hover changes the row background in light and dark).
 
 ## Phase 11: Polish
 
