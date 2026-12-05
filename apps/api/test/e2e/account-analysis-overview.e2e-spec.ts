@@ -44,7 +44,7 @@ describe('account analysis overview (018 T004)', () => {
     expect(Object.keys(last.byAccount).sort()).toEqual(body.accounts.map((acc) => acc.id).sort())
     expect(body.changeCents).toBe(body.totalCents - body.history[0]!.totalCents)
     expect(body.avgIncomeCents).toBeGreaterThan(0)
-    expect(body.expectedMonthEndCents).toBeNull()
+    expect(body.expectedMonthEndCents).not.toBeNull()
   })
 
   it('filters by account and range', async () => {

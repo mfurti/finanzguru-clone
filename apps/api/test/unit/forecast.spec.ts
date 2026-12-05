@@ -60,7 +60,8 @@ describe('forecast (018 T018)', () => {
 
   it('builds the income-surplus statement with actual and expected columns', () => {
     const result = forecastPeriod(base())
-    const variable = Math.round(1268.5 * 27)
+    // Usual December (31 days × 12,685 €) minus the 58,30 € already spent.
+    const variable = Math.round(1268.5 * 31) - 5830
     expect(result.incomeCents).toEqual({ actual: 60000, expected: 60000, total: 120000 })
     expect(result.expenseCents).toEqual({
       actual: 43499 + 5830,
@@ -80,8 +81,8 @@ describe('forecast (018 T018)', () => {
     ])
     expect(result.rows.find((row) => row.key === 'fixed')!.expectedDate).toBe('2026-12-05')
     expect(result.rangeCents).toEqual({
-      low: result.expectedBalanceCents + variable - 1500 * 27,
-      high: result.expectedBalanceCents + variable - 1000 * 27,
+      low: result.expectedBalanceCents + variable - (1500 * 31 - 5830),
+      high: result.expectedBalanceCents + variable - (1000 * 31 - 5830),
     })
     expect(result.missing).toEqual([])
   })

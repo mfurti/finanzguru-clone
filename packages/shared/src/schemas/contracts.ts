@@ -137,3 +137,24 @@ export const contractSuggestion = z.object({
   accountId: z.string().nullable(),
 })
 export type ContractSuggestion = z.infer<typeof contractSuggestion>
+
+/** One-off amount the owner expects (018 US4, FR-018). */
+export const expectedAmountInput = z.object({
+  label: z.string().trim().min(1).max(80),
+  amountCents: z.number().int().positive(),
+  direction: z.enum(MONEY_DIRECTIONS),
+  date: isoDate,
+  accountId: z.string().nullable().optional(),
+})
+export type ExpectedAmountInput = z.infer<typeof expectedAmountInput>
+export const expectedAmountPatch = expectedAmountInput.partial()
+
+export const expectedAmountDto = z.object({
+  id: z.string(),
+  label: z.string(),
+  amountCents: cents,
+  direction: z.enum(MONEY_DIRECTIONS),
+  date: isoDate,
+  accountId: z.string().nullable(),
+})
+export type ExpectedAmountDto = z.infer<typeof expectedAmountDto>

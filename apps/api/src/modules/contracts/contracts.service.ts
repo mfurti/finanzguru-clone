@@ -14,7 +14,7 @@ import {
   monthlyEquivalentCents,
   nextPaymentDate,
 } from '@finance/shared'
-import { and, asc, eq, gte, inArray, isNotNull, notInArray } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNotNull, lte, notInArray } from 'drizzle-orm'
 import { DB } from '../../database/database.constants'
 import type { AppDatabase } from '../../database/drizzle.module'
 import {
@@ -149,7 +149,7 @@ export class ContractsService {
   }
 
   /** Bookings of the bank accounts with a counterparty, from the earliest contract start on. */
-  private bookings(records: readonly ContractRecord[]): LinkBooking[] {
+  private bookings(records: readonly ContractRecord[], upTo: string): LinkBooking[] {
     const ids = this.analysis.bankAccounts().map((acc) => acc.id)
     if (records.length === 0 || ids.length === 0) return []
     const from = addDays(
@@ -172,15 +172,16 @@ export class ContractsService {
         and(
           inArray(transaction.accountId, ids),
           gte(transaction.bookingDate, from),
+          lte(transaction.bookingDate, upTo),
           isNotNull(transaction.counterparty),
         ),
       )
       .all()
   }
 
-  /** Linked payments per contract id (018 R6). */
-  payments(records: readonly ContractRecord[]): Map<string, LinkedPayment[]> {
-    const bookings = this.bookings(records)
+  /** Linked payments per contract id up to `upTo` (018 R6). */
+  payments(records: readonly ContractRecord[], upTo = todayIso()): Map<string, LinkedPayment[]> {
+    const bookings = this.bookings(records, upTo)
     const links = this.db.select().from(contractPaymentLink).all()
     const forced = this.forcedBookings(links.filter((link) => link.mode === 'linked'))
     return new Map(
@@ -224,7 +225,7 @@ export class ContractsService {
   /** Contract rows with links applied, plus insurance rows. */
   rows(today = todayIso()): ContractRow[] {
     const records = this.records()
-    const payments = this.payments(records)
+    const payments = this.payments(records, today)
     return [
       ...records.map((row) => this.toRow(row, today, payments.get(row.id))),
       ...this.insuranceRows(today),

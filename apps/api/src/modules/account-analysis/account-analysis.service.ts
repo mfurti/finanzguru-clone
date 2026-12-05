@@ -21,6 +21,17 @@ import { SettingsService } from '../settings/settings.service'
 const BANK_TYPES: ReadonlySet<string> = new Set(BANK_ACCOUNT_TYPES)
 const RANGE_MONTHS: Record<Exclude<AnalysisRange, 'max'>, number> = { '6m': 6, '1y': 12, '3y': 36 }
 
+/** A booking of a bank account with its depot-transfer mark (R2). */
+export type AnalysisBooking = AnalysisTx & {
+  id: string
+  accountId: string
+  counterparty: string | null
+  counterpartyIban: string | null
+}
+
+/** Expected balance at the end of the current month, set by the forecast (018 US4). */
+export type MonthEndForecaster = (accounts: string[] | undefined, today: string) => number | null
+
 export interface BankAccount {
   id: string
   name: string
@@ -31,6 +42,9 @@ export interface BankAccount {
 /** Data behind the Analyse tab (018 R1–R3, contracts/api.md). */
 @Injectable()
 export class AccountAnalysisService {
+  /** Registered by the forecast service; avoids a module cycle (contracts → analysis). */
+  monthEnd: MonthEndForecaster | null = null
+
   constructor(
     @Inject(DB) private readonly db: AppDatabase,
     private readonly overview: OverviewService,
@@ -95,10 +109,12 @@ export class AccountAnalysisService {
   }
 
   /** Bookings of the bank accounts with depot transfers marked (R2). */
-  bookings(accountIds: readonly string[], from: string, to: string): AnalysisTx[] {
+  bookings(accountIds: readonly string[], from: string, to: string): AnalysisBooking[] {
     if (accountIds.length === 0) return []
     const rows = this.db
       .select({
+        id: transaction.id,
+        accountId: transaction.accountId,
         bookingDate: transaction.bookingDate,
         amountCents: transaction.amountCents,
         type: transaction.type,
@@ -156,7 +172,7 @@ export class AccountAnalysisService {
       totalCents,
       changeCents: history.length > 0 ? totalCents - history[0]!.totalCents : 0,
       ...kpis(rows, this.firstBookingDate(ids), totalCents),
-      expectedMonthEndCents: null,
+      expectedMonthEndCents: this.monthEnd ? this.monthEnd(query.accounts, today) : null,
       history: downsample(history),
     }
   }

@@ -48,7 +48,8 @@
   - Expected income = regular income series with no booking in the period yet, on their usual day-of-month and last amount; plus owner-entered incoming expected amounts.
   - Expected fixed costs = active contracts/insurance whose next payment falls in (today, period end].
   - Expected savings = recurring outflows to the depot/savings category, same rule.
-  - Variable estimate = Σ variable expenses of the last 3 complete periods ÷ their days × remaining days; range = same with the lowest and the highest of the 3 per-day values. Fewer complete months → use those available and flag `basisMonths`; none → no estimate (`null`).
+  - Variable estimate = usual spending of the whole period minus what was already spent in it: per-day average of the last 3 complete months × days of the period − actual variable so far (not below 0), spread evenly over the remaining days. Range = the same with the cheapest and the most expensive per-day value of the last 12 complete months. Fewer complete months → use those available and flag `basisMonths`; none → no estimate (`null`).
+  - **Finding (T019)**: spreading the 3-month per-day average over the remaining days only, with a 3-month range, held the actual month end in 1 of 6 demo months: spending is uneven within a month and single months vary more than three months show. The rule above holds it in 4 of 6 (SC-004).
   - Day-by-day course: balance today, then each expected booking on its date and the variable estimate spread evenly; lowest point = minimum of that course.
   - Year view: completed periods actual, current period as above, remaining periods: regular income + fixed costs + variable average.
 - **Rationale**: FR-015–FR-019; explainable numbers (spec assumption).

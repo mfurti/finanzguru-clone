@@ -58,3 +58,53 @@ export type FlowMonth = z.infer<typeof flowMonth>
 
 export const analysisFlow = z.object({ months: z.array(flowMonth) })
 export type AnalysisFlow = z.infer<typeof analysisFlow>
+
+export const forecastQuery = analysisQuery.pick({ accounts: true }).extend({
+  scope: z.enum(['month', 'year']).default('month'),
+})
+export type ForecastQuery = z.infer<typeof forecastQuery>
+
+const triple = z.object({ actual: cents, expected: cents, total: cents })
+
+/** `GET /api/account-analysis/forecast` (018 US4, R7). */
+export const analysisForecast = z.object({
+  scope: z.enum(['month', 'year']),
+  from: isoDate,
+  to: isoDate,
+  label: z.string(),
+  today: isoDate,
+  rows: z.array(
+    z.object({
+      /** `income:<name>`, `contract:<id>`, `expected:<id>`, `fixed`, `variable` or `saving`. */
+      key: z.string(),
+      label: z.string(),
+      kind: z.enum(['income', 'fixed', 'variable', 'saving']),
+      actualCents: cents,
+      expectedCents: cents,
+      totalCents: cents,
+      expectedDate: isoDate.nullable(),
+    }),
+  ),
+  incomeCents: triple,
+  expenseCents: triple,
+  surplusCents: triple,
+  savingCents: triple,
+  balanceTodayCents: cents,
+  expectedBalanceCents: cents,
+  rangeCents: z.object({ low: cents, high: cents }).nullable(),
+  lowest: z.object({ date: isoDate, balanceCents: cents }),
+  course: z.array(
+    z.object({
+      date: isoDate,
+      balanceCents: cents,
+      lowCents: cents,
+      highCents: cents,
+      actual: z.boolean(),
+    }),
+  ),
+  basisMonths: z.number().int().min(0).max(3),
+  belowLimit: z.boolean(),
+  limitCents: cents.nullable(),
+  missing: z.array(z.enum(['variable', 'income'])),
+})
+export type AnalysisForecast = z.infer<typeof analysisForecast>

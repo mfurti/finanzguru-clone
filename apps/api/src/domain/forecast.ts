@@ -2,7 +2,8 @@
  * Prognose (018 R7): actual bookings of the period up to today plus what is still expected –
  * regular income, contract and insurance payments, savings into the depot, one-off amounts
  * the owner entered and variable expenses estimated from the last complete periods. Pure and
- * explainable; all amounts integer cents.
+ * explainable; all amounts integer cents. Variable spending: the usual amount of the whole
+ * period (per day × days) minus what was already spent, spread over the remaining days.
  */
 import { D } from './money'
 
@@ -128,7 +129,14 @@ const ORDER: Readonly<Record<ForecastKind, number>> = {
 /** The month (or any period) from actual and expected parts (FR-015–FR-019). */
 export function forecastPeriod(input: ForecastInput): ForecastResult {
   const remaining = daysInclusive(addDays(input.today, 1), input.to)
+  const periodDays = daysInclusive(input.from, input.to)
   const variable = input.variable
+  const spentVariable = input.actual
+    .filter((item) => item.kind === 'variable')
+    .reduce((sum, item) => sum + item.amountCents, 0)
+  /** The usual spending of the whole period minus what was already spent (never below 0). */
+  const restOf = (rate: number) =>
+    remaining > 0 ? Math.max(0, roundCents(rate * periodDays) - spentVariable) : 0
   const variableEvents: ForecastEvent[] =
     variable && remaining > 0
       ? [
@@ -137,7 +145,7 @@ export function forecastPeriod(input: ForecastInput): ForecastResult {
             label: 'variable',
             kind: 'variable',
             date: input.to,
-            amountCents: roundCents(variable.avg * remaining),
+            amountCents: restOf(variable.avg),
           },
         ]
       : []
@@ -214,7 +222,7 @@ export function forecastPeriod(input: ForecastInput): ForecastResult {
       const event = events[index++]!
       balance += SIGN[event.kind] * event.amountCents
     }
-    const spent = (rate: number) => roundCents(rate * day)
+    const spent = (rate: number) => roundCents((restOf(rate) * day) / remaining)
     course.push({
       date,
       balanceCents: balance - (variable ? spent(variable.avg) : 0),
@@ -245,14 +253,8 @@ export function forecastPeriod(input: ForecastInput): ForecastResult {
     rangeCents:
       variable && remaining > 0
         ? {
-            low:
-              expectedBalance +
-              roundCents(variable.avg * remaining) -
-              roundCents(variable.high * remaining),
-            high:
-              expectedBalance +
-              roundCents(variable.avg * remaining) -
-              roundCents(variable.low * remaining),
+            low: expectedBalance + restOf(variable.avg) - restOf(variable.high),
+            high: expectedBalance + restOf(variable.avg) - restOf(variable.low),
           }
         : null,
     lowest: { date: lowestPoint.date, balanceCents: lowestPoint.balanceCents },

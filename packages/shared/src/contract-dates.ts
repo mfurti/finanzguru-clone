@@ -51,9 +51,13 @@ export function monthlyEquivalentCents(amountCents: number, interval: PremiumInt
   return whole % 2 === 0 ? whole : whole + 1
 }
 
+const isMonthEnd = (date: string) => addDays(date, 1).slice(8, 10) === '01'
+/** Last day of the date's month. */
+const monthEnd = (date: string) => addDays(addMonthsClamped(`${date.slice(0, 8)}01`, 1), -1)
+
 /**
- * Next payment on or after the day after the last payment (or on/after `today` without one),
- * stepping from the start date by the interval so month ends stay month ends.
+ * Next payment: one interval after the last payment (a month-end payment stays at the month
+ * end); without a payment the first date on or after `today`, stepping from the start date.
  */
 export function nextPaymentDate(
   terms: Pick<ContractTerms, 'startDate' | 'interval'>,
@@ -61,10 +65,13 @@ export function nextPaymentDate(
   today: string,
 ): string {
   const step = INTERVAL_MONTHS[terms.interval]
-  const after = lastPaymentDate ? addDays(lastPaymentDate, Math.max(1, step * 15)) : today
+  if (lastPaymentDate) {
+    const next = addMonthsClamped(lastPaymentDate, step)
+    return isMonthEnd(lastPaymentDate) ? monthEnd(next) : next
+  }
   let k = 0
   let date = terms.startDate
-  while (date < after && k < 10_000) {
+  while (date < today && k < 10_000) {
     k++
     date = addMonthsClamped(terms.startDate, k * step)
   }
