@@ -12,6 +12,9 @@ import {
 } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import {
+  type ContractDetail,
+  contractLinkInput,
+  type ContractReminder,
   contractCancel,
   contractInput,
   contractPatch,
@@ -26,6 +29,7 @@ class ContractInputDto extends createZodDto(contractInput) {}
 class ContractPatchDto extends createZodDto(contractPatch) {}
 class ContractCancelDto extends createZodDto(contractCancel) {}
 class ContractsQueryDto extends createZodDto(contractsQuery) {}
+class ContractLinkDto extends createZodDto(contractLinkInput) {}
 
 /** Contracts like Finanzguru (018 US3, contracts/api.md). */
 @ApiTags('contracts')
@@ -43,9 +47,32 @@ export class ContractsController {
     return this.contracts.summary()
   }
 
+  @Get('reminders')
+  reminders(): ContractReminder[] {
+    return this.contracts.reminders()
+  }
+
   @Get(':id')
-  get(@Param('id') id: string): ContractRow {
-    return this.contracts.get(id)
+  get(@Param('id') id: string): ContractDetail {
+    return this.contracts.detail(id)
+  }
+
+  @Post(':id/links')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  link(@Param('id') id: string, @Body() body: ContractLinkDto): void {
+    this.contracts.setLink(id, body)
+  }
+
+  @Delete(':id/links/:transactionId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  unlink(@Param('id') id: string, @Param('transactionId') transactionId: string): void {
+    this.contracts.clearLink(id, transactionId)
+  }
+
+  @Post(':id/reminder/dismiss')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  dismissReminder(@Param('id') id: string): void {
+    this.contracts.dismissReminder(id)
   }
 
   @Post()

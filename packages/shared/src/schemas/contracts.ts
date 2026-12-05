@@ -91,3 +91,32 @@ export const contractSummary = z.object({
   byArea: z.array(z.object({ area: z.enum(CONTRACT_ROW_AREAS), monthlyCents: cents })),
 })
 export type ContractSummary = z.infer<typeof contractSummary>
+
+/** `GET /api/contracts/:id`: the row with its payments, newest first (018 R6). */
+export const contractDetail = contractRow.extend({
+  payments: z.array(
+    z.object({
+      transactionId: z.string(),
+      date: isoDate,
+      amountCents: cents,
+      counterparty: z.string().nullable(),
+      mode: z.enum(['auto', 'linked']),
+    }),
+  ),
+})
+export type ContractDetail = z.infer<typeof contractDetail>
+
+export const contractLinkInput = z.object({
+  transactionId: z.string().min(1),
+  mode: z.enum(['linked', 'unlinked']),
+})
+export type ContractLinkInput = z.infer<typeof contractLinkInput>
+
+/** Due reminder of a contract's last day to cancel (018 R8). */
+export const contractReminder = z.object({
+  contractId: z.string(),
+  name: z.string(),
+  endDate: isoDate,
+  cancellableBy: isoDate,
+})
+export type ContractReminder = z.infer<typeof contractReminder>

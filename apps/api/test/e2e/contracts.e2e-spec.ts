@@ -1,5 +1,12 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import type { ContractRow, ContractSummary, InsuranceDto } from '@finance/shared'
+import type {
+  AccountDto,
+  ContractDetail,
+  ContractReminder,
+  ContractRow,
+  ContractSummary,
+  InsuranceDto,
+} from '@finance/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDemoApp } from '../helpers/demo-app'
 
@@ -117,5 +124,86 @@ describe('contracts API (018 T012)', () => {
     expect(summary.monthlyCents).toBe(expected)
     expect(summary.byArea.reduce((sum, area) => sum + area.monthlyCents, 0)).toBe(expected)
     expect(summary.incomeShare).not.toBeNull()
+  })
+
+  it('links payments, shows price changes and lets the owner correct links (T013)', async () => {
+    const accounts = (await call('GET', '/api/accounts')).json<AccountDto[]>()
+    const giro = accounts.find((acc) => acc.type === 'checking')!
+    const ids: string[] = []
+    for (const [date, cents] of [
+      ['2026-08-15', -1299],
+      ['2026-09-15', -1299],
+      ['2026-10-15', -1499],
+    ] as const) {
+      const res = await call('POST', '/api/transactions', {
+        accountId: giro.id,
+        bookingDate: date,
+        amountCents: cents,
+        type: 'expense',
+        counterparty: 'Linktest Funk GmbH',
+      })
+      ids.push(res.json<{ id: string }>().id)
+    }
+    const row = (
+      await call('POST', '/api/contracts', {
+        ...phone,
+        counterparty: 'Linktest Funk GmbH',
+        amountCents: 1499,
+        startDate: '2026-08-01',
+      })
+    ).json<ContractRow>()
+    let detail = (await call('GET', `/api/contracts/${row.id}`)).json<ContractDetail>()
+    expect(detail.payments.map((p) => p.transactionId)).toEqual([...ids].reverse())
+    expect(detail.priceChange).toEqual({ fromCents: 1299, toCents: 1499, date: '2026-10-15' })
+    expect(detail.nextPaymentDate).not.toBeNull()
+
+    expect(
+      (
+        await call('POST', `/api/contracts/${row.id}/links`, {
+          transactionId: ids[2],
+          mode: 'unlinked',
+        })
+      ).statusCode,
+    ).toBe(204)
+    detail = (await call('GET', `/api/contracts/${row.id}`)).json<ContractDetail>()
+    expect(detail.payments).toHaveLength(2)
+    expect(detail.priceChange).toBeNull()
+    expect((await call('DELETE', `/api/contracts/${row.id}/links/${ids[2]}`)).statusCode).toBe(204)
+    expect(
+      (await call('GET', `/api/contracts/${row.id}`)).json<ContractDetail>().payments,
+    ).toHaveLength(3)
+    expect(
+      (
+        await call('POST', `/api/contracts/${row.id}/links`, {
+          transactionId: 'missing',
+          mode: 'linked',
+        })
+      ).statusCode,
+    ).toBe(404)
+    await call('DELETE', `/api/contracts/${row.id}`)
+    for (const id of ids) await call('DELETE', `/api/transactions/${id}`)
+  })
+
+  it('reminds of a contract that can soon be cancelled and forgets a dismissed date', async () => {
+    const today = new Date().toISOString().slice(0, 10)
+    const start = new Date()
+    start.setUTCMonth(start.getUTCMonth() - 11)
+    const row = (
+      await call('POST', '/api/contracts', {
+        ...phone,
+        name: 'Erinnerungstest',
+        startDate: start.toISOString().slice(0, 10),
+        minimumTermMonths: 12,
+        noticeMonths: 0,
+        reminderDays: 60,
+      })
+    ).json<ContractRow>()
+    expect(row.contractEnd!.cancellableBy >= today).toBe(true)
+    let reminders = (await call('GET', '/api/contracts/reminders')).json<ContractReminder[]>()
+    expect(reminders.some((item) => item.contractId === row.id)).toBe(true)
+    expect((await call('POST', `/api/contracts/${row.id}/reminder/dismiss`)).statusCode).toBe(204)
+    reminders = (await call('GET', '/api/contracts/reminders')).json<ContractReminder[]>()
+    expect(reminders.some((item) => item.contractId === row.id)).toBe(false)
+    await call('DELETE', `/api/contracts/${row.id}`)
   })
 })

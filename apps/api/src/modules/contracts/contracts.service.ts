@@ -1,7 +1,10 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
 import {
+  type ContractDetail,
   contractEnd,
   type ContractInput,
+  type ContractLinkInput,
+  type ContractReminder,
   contractInput,
   type ContractRow,
   type ContractRowArea,
@@ -10,10 +13,24 @@ import {
   monthlyEquivalentCents,
   nextPaymentDate,
 } from '@finance/shared'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNotNull } from 'drizzle-orm'
 import { DB } from '../../database/database.constants'
 import type { AppDatabase } from '../../database/drizzle.module'
-import { account, category, contract, insuranceContract } from '../../database/schema'
+import {
+  account,
+  category,
+  contract,
+  contractPaymentLink,
+  insuranceContract,
+  transaction,
+} from '../../database/schema'
+import {
+  type LinkBooking,
+  type LinkedPayment,
+  linkedPayments,
+  priceChange,
+  reminderDue,
+} from '../../domain/contract-links'
 import { ratio } from '../../domain/money'
 import { addDays, todayIso } from '../../domain/period'
 import { AccountAnalysisService } from '../account-analysis/account-analysis.service'
@@ -33,8 +50,9 @@ export class ContractsService {
     return ('cancelledAt' in row ? !!row.cancelledAt && ended : ended) ? 'cancelled' : 'active'
   }
 
-  toRow(row: ContractRecord, today: string, lastPaymentDate: string | null = null): ContractRow {
+  toRow(row: ContractRecord, today: string, payments: readonly LinkedPayment[] = []): ContractRow {
     const status = this.status(row, today)
+    const lastPaymentDate = payments.at(-1)?.date ?? null
     return {
       id: row.id,
       source: 'contract',
@@ -65,7 +83,7 @@ export class ContractsService {
           ? null
           : this.withinEnd(nextPaymentDate(row, lastPaymentDate, today), row.endDate),
       contractEnd: status === 'cancelled' || row.cancelledAt ? null : contractEnd(row, today),
-      priceChange: null,
+      priceChange: priceChange(payments),
     }
   }
 
@@ -121,15 +139,165 @@ export class ContractsService {
     return this.db.select().from(contract).orderBy(asc(contract.name)).all()
   }
 
-  list(status: 'active' | 'cancelled', today = todayIso()): ContractRow[] {
+  /** Bookings of the bank accounts with a counterparty, from the earliest contract start on. */
+  private bookings(records: readonly ContractRecord[]): LinkBooking[] {
+    const ids = this.analysis.bankAccounts().map((acc) => acc.id)
+    if (records.length === 0 || ids.length === 0) return []
+    const from = addDays(
+      records.reduce(
+        (min, row) => (row.startDate < min ? row.startDate : min),
+        records[0]!.startDate,
+      ),
+      -7,
+    )
+    return this.db
+      .select({
+        id: transaction.id,
+        date: transaction.bookingDate,
+        amountCents: transaction.amountCents,
+        counterparty: transaction.counterparty,
+        accountId: transaction.accountId,
+      })
+      .from(transaction)
+      .where(
+        and(
+          inArray(transaction.accountId, ids),
+          gte(transaction.bookingDate, from),
+          isNotNull(transaction.counterparty),
+        ),
+      )
+      .all()
+  }
+
+  /** Linked payments per contract id (018 R6). */
+  payments(records: readonly ContractRecord[]): Map<string, LinkedPayment[]> {
+    const bookings = this.bookings(records)
+    const links = this.db.select().from(contractPaymentLink).all()
+    const forced = this.forcedBookings(links.filter((link) => link.mode === 'linked'))
+    return new Map(
+      records.map((row) => {
+        const overrides = new Map(
+          links
+            .filter((link) => link.contractId === row.id)
+            .map((link) => [link.transactionId, link.mode]),
+        )
+        const pool = [
+          ...bookings,
+          ...forced.filter((booking) => overrides.get(booking.id) === 'linked'),
+        ]
+        const unique = [...new Map(pool.map((booking) => [booking.id, booking])).values()]
+        return [row.id, linkedPayments(row, unique, overrides)]
+      }),
+    )
+  }
+
+  /** Bookings the owner linked by hand, also outside the automatic window. */
+  private forcedBookings(links: readonly { transactionId: string }[]): LinkBooking[] {
+    if (links.length === 0) return []
+    return this.db
+      .select({
+        id: transaction.id,
+        date: transaction.bookingDate,
+        amountCents: transaction.amountCents,
+        counterparty: transaction.counterparty,
+        accountId: transaction.accountId,
+      })
+      .from(transaction)
+      .where(
+        inArray(
+          transaction.id,
+          links.map((link) => link.transactionId),
+        ),
+      )
+      .all()
+  }
+
+  /** Contract rows with links applied, plus insurance rows. */
+  rows(today = todayIso()): ContractRow[] {
+    const records = this.records()
+    const payments = this.payments(records)
     return [
-      ...this.records().map((row) => this.toRow(row, today)),
+      ...records.map((row) => this.toRow(row, today, payments.get(row.id))),
       ...this.insuranceRows(today),
-    ].filter((row) => row.status === status)
+    ]
+  }
+
+  list(status: 'active' | 'cancelled', today = todayIso()): ContractRow[] {
+    return this.rows(today).filter((row) => row.status === status)
   }
 
   get(id: string, today = todayIso()): ContractRow {
-    return this.toRow(this.record(id), today)
+    const record = this.record(id)
+    return this.toRow(record, today, this.payments([record]).get(id))
+  }
+
+  detail(id: string, today = todayIso()): ContractDetail {
+    const record = this.record(id)
+    const payments = this.payments([record]).get(id) ?? []
+    return {
+      ...this.toRow(record, today, payments),
+      payments: [...payments].reverse().map((payment) => ({
+        transactionId: payment.id,
+        date: payment.date,
+        amountCents: payment.amountCents,
+        counterparty: payment.counterparty,
+        mode: payment.mode,
+      })),
+    }
+  }
+
+  /** Stores the owner's correction of one payment link. */
+  setLink(id: string, input: ContractLinkInput): void {
+    this.record(id)
+    const tx = this.db
+      .select({ id: transaction.id })
+      .from(transaction)
+      .where(eq(transaction.id, input.transactionId))
+      .get()
+    if (!tx) throw new NotFoundException('Buchung nicht gefunden')
+    this.db
+      .insert(contractPaymentLink)
+      .values({ contractId: id, transactionId: input.transactionId, mode: input.mode })
+      .onConflictDoUpdate({
+        target: [contractPaymentLink.contractId, contractPaymentLink.transactionId],
+        set: { mode: input.mode },
+      })
+      .run()
+  }
+
+  clearLink(id: string, transactionId: string): void {
+    this.record(id)
+    this.db
+      .delete(contractPaymentLink)
+      .where(
+        and(
+          eq(contractPaymentLink.contractId, id),
+          eq(contractPaymentLink.transactionId, transactionId),
+        ),
+      )
+      .run()
+  }
+
+  /** Contracts whose last day to cancel is near (018 R8). */
+  reminders(today = todayIso()): ContractReminder[] {
+    return this.records().flatMap((record) => {
+      const row = this.toRow(record, today)
+      if (row.status !== 'active' || !row.contractEnd) return []
+      const { endDate, cancellableBy } = row.contractEnd
+      return reminderDue(cancellableBy, record.reminderDays, record.reminderDismissedFor, today)
+        ? [{ contractId: record.id, name: record.name, endDate, cancellableBy }]
+        : []
+    })
+  }
+
+  dismissReminder(id: string, today = todayIso()): void {
+    const row = this.toRow(this.record(id), today)
+    if (!row.contractEnd) return
+    this.db
+      .update(contract)
+      .set({ reminderDismissedFor: row.contractEnd.cancellableBy })
+      .where(eq(contract.id, id))
+      .run()
   }
 
   record(id: string): ContractRecord {
