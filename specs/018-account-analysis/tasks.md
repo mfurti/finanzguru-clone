@@ -73,7 +73,7 @@
 **Independent test**: quickstart Q14.
 
 - [X] T023 [US6] API `GET /api/account-analysis/counterparties` (R14: normalized key, latest spelling, count, sum, half-even average; transfers and depot bookings excluded; sorted by absolute sum) with domain function and unit tests in `apps/api/test/unit/account-analysis.spec.ts`, e2e `apps/api/test/e2e/account-analysis-counterparties.e2e-spec.ts`.
-- [ ] T024 [US6] Page `apps/web/app/pages/analysis/counterparties.vue` with `CounterpartyList.vue` (payees, payers, first 10 + `parties-more`, row click → `/transactions?from&to&accounts&q`), nav item; component test `apps/web/tests/analysis-counterparties.spec.ts`; Playwright `e2e/us018-counterparties.spec.ts` (Q14).
+- [X] T024 [US6] Page `apps/web/app/pages/analysis/counterparties.vue` with `CounterpartyList.vue` (payees, payers, first 10 + `parties-more`, row click → `/transactions?from&to&accounts&q`), nav item; component test `apps/web/tests/analysis-counterparties.spec.ts`; Playwright `e2e/us018-counterparties.spec.ts` (Q14).
 
 ## Phase 8: User Story 7 – Zinsen & Gebühren (P3)
 

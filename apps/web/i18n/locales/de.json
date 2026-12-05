@@ -1424,5 +1424,17 @@
       "variable": "Variable Ausgaben: der übliche Betrag des Zeitraums (Ø der letzten 3 Monate) minus das schon Ausgegebene; die Spanne nimmt den günstigsten und den teuersten Monat der letzten 12.",
       "balance": "Erwarteter Kontostand: heutiger Kontostand plus erwartete Einnahmen minus erwartete Ausgaben und Sparraten. Umbuchungen zwischen eigenen Konten heben sich auf."
     }
+  },
+  "counterparties": {
+    "payees": "Wohin geht das Geld?",
+    "payers": "Woher kommt das Geld?",
+    "name": "Gegenpartei",
+    "count": "Anzahl",
+    "average": "Ø",
+    "sum": "Summe",
+    "empty": "Keine Buchungen im Zeitraum.",
+    "more": "{n} weitere anzeigen",
+    "less": "Weniger anzeigen",
+    "hint": "Ein Klick öffnet die Buchungen dieser Gegenpartei im Zeitraum. Umbuchungen und Sparraten ins Depot sind nicht enthalten."
   }
 }

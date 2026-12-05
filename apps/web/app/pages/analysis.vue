@@ -14,6 +14,7 @@ const VIEWS = [
   ['flow', '/analysis/flow'],
   ['forecast', '/analysis/forecast'],
   ['contracts', '/analysis/contracts'],
+  ['counterparties', '/analysis/counterparties'],
 ] as const
 
 const keep = computed(() => {
