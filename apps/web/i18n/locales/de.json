@@ -1266,5 +1266,71 @@
       "yoy": "ggü. Vorjahr",
       "yoyExpenses": "Ausgaben"
     }
+  },
+  "contracts": {
+    "add": "Vertrag anlegen",
+    "edit": "Vertrag bearbeiten",
+    "tabs": {
+      "active": "Aktiv",
+      "cancelled": "Gekündigt",
+      "suggestions": "Vorschläge"
+    },
+    "areas": {
+      "housing": "Wohnen",
+      "telecom": "Mobilfunk & Internet",
+      "streaming": "Streaming & Abos",
+      "leisure": "Sport & Freizeit",
+      "education": "Bildung",
+      "mobility": "Mobilität",
+      "energy": "Energie",
+      "loans": "Kredite",
+      "other": "Sonstiges",
+      "insurance": "Versicherungen"
+    },
+    "summary": {
+      "monthly": "Verträge pro Monat",
+      "yearly": "pro Jahr",
+      "incomeShare": "Anteil an Einnahmen",
+      "cancellableSoon": "Kündbar in den nächsten 60 Tagen"
+    },
+    "byArea": "Nach Bereich",
+    "perMonthHint": "Beträge auf den Monat umgerechnet.",
+    "columns": {
+      "name": "Vertrag",
+      "area": "Bereich",
+      "interval": "Rhythmus",
+      "amount": "Betrag",
+      "monthly": "pro Monat",
+      "next": "Nächste Zahlung",
+      "cancellableBy": "Kündbar bis"
+    },
+    "empty": "Keine Verträge.",
+    "fromInsurance": "aus Versicherung",
+    "pricier": "teurer",
+    "cheaper": "günstiger",
+    "endsOn": "endet {date}",
+    "form": {
+      "name": "Name",
+      "counterparty": "Empfänger / Zahler",
+      "area": "Bereich",
+      "direction": "Richtung",
+      "out": "Ausgabe",
+      "in": "Regelmäßige Einnahme",
+      "amount": "Betrag",
+      "interval": "Rhythmus",
+      "account": "Konto",
+      "anyAccount": "Beliebiges Konto",
+      "start": "Beginn",
+      "minimumTerm": "Mindestlaufzeit (Monate)",
+      "notice": "Kündigungsfrist (Monate)",
+      "renewal": "Danach",
+      "renewalMonthly": "monatlich kündbar",
+      "renewalExtend": "verlängert sich",
+      "renewalMonths": "Verlängerung um (Monate)",
+      "reminderDays": "Erinnerung (Tage vorher)",
+      "contractNumber": "Vertragsnummer",
+      "note": "Notiz",
+      "preview": "Vertragsende {end}, kündbar bis {by}"
+    }
   }
 }

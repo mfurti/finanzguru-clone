@@ -12,6 +12,7 @@ const route = useRoute()
 const VIEWS = [
   ['overview', '/analysis'],
   ['flow', '/analysis/flow'],
+  ['contracts', '/analysis/contracts'],
 ] as const
 
 const keep = computed(() => {
