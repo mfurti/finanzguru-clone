@@ -28,7 +28,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
       <table class="w-full min-w-[560px] text-sm">
         <thead class="text-left text-muted">
           <tr class="border-b border-default">
-            <th class="py-2 pr-2 font-medium" />
+            <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium" />
             <th class="py-2 pr-2 text-right font-medium">{{ t('forecast.actual') }}</th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('forecast.expected') }}</th>
             <th class="py-2 text-right font-medium">{{ t('forecast.total') }}</th>
@@ -42,7 +42,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
               class="border-b border-default"
               :data-testid="`forecast-row-${row.key}`"
             >
-              <td class="py-2 pr-2">
+              <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
                 {{ label(row) }}
                 <span
                   v-if="row.expectedDate && row.expectedCents > 0"
@@ -62,7 +62,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
               <td class="py-2 text-right"><Money :cents="sign(row) * row.totalCents" colored /></td>
             </tr>
             <tr class="border-b border-default font-semibold">
-              <td class="py-2 pr-2">
+              <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
                 {{ group === income ? t('forecast.income') : t('forecast.expenses') }}
               </td>
               <template v-for="key in ['actual', 'expected', 'total'] as const" :key="key">
@@ -76,7 +76,9 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
             </tr>
           </template>
           <tr class="font-bold" data-testid="forecast-surplus">
-            <td class="py-2 pr-2">{{ t('forecast.surplus') }}</td>
+            <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
+              {{ t('forecast.surplus') }}
+            </td>
             <template v-for="key in ['actual', 'expected', 'total'] as const" :key="key">
               <td class="py-2 pr-2 text-right last:pr-0">
                 <Money :cents="data.surplusCents[key]" signed colored />
@@ -84,7 +86,9 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
             </template>
           </tr>
           <tr v-for="row in saving" :key="row.key" class="text-muted">
-            <td class="py-2 pr-2">{{ t('forecast.rows.saving') }}</td>
+            <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
+              {{ t('forecast.rows.saving') }}
+            </td>
             <td class="py-2 pr-2 text-right"><Money :cents="-row.actualCents" /></td>
             <td class="py-2 pr-2 text-right"><Money :cents="-row.expectedCents" /></td>
             <td class="py-2 text-right"><Money :cents="-row.totalCents" /></td>

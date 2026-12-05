@@ -58,7 +58,9 @@ const used = computed(() =>
             <table class="w-full min-w-[520px] text-sm">
               <thead class="text-left text-muted">
                 <tr class="border-b border-default">
-                  <th class="py-2 pr-2 font-medium">{{ t('interest.year') }}</th>
+                  <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium">
+                    {{ t('interest.year') }}
+                  </th>
                   <th class="py-2 pr-2 text-right font-medium">{{ t('interest.interest') }}</th>
                   <th class="py-2 pr-2 text-right font-medium">{{ t('interest.fees') }}</th>
                   <th class="py-2 pr-2 text-right font-medium">{{ t('interest.credit') }}</th>
@@ -71,7 +73,7 @@ const used = computed(() =>
                   :key="row.year"
                   class="border-b border-default last:border-0"
                 >
-                  <td class="py-2 pr-2">{{ row.year }}</td>
+                  <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">{{ row.year }}</td>
                   <td class="py-2 pr-2 text-right"><Money :cents="row.interestCents" colored /></td>
                   <td class="py-2 pr-2 text-right"><Money :cents="-row.feesCents" colored /></td>
                   <td class="py-2 pr-2 text-right">

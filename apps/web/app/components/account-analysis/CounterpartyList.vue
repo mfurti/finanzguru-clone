@@ -20,7 +20,9 @@ const shown = computed(() => (expanded.value ? props.rows : props.rows.slice(0, 
       <table class="w-full min-w-[420px] text-sm">
         <thead class="text-left text-muted">
           <tr class="border-b border-default">
-            <th class="py-2 pr-2 font-medium">{{ t('counterparties.name') }}</th>
+            <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium">
+              {{ t('counterparties.name') }}
+            </th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('counterparties.count') }}</th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('counterparties.average') }}</th>
             <th class="py-2 text-right font-medium">{{ t('counterparties.sum') }}</th>
@@ -34,7 +36,9 @@ const shown = computed(() => (expanded.value ? props.rows : props.rows.slice(0, 
             :data-testid="`party-row-${row.key}`"
             @click="emit('select', row)"
           >
-            <td class="max-w-48 truncate py-2 pr-2">{{ row.name }}</td>
+            <td class="sticky left-0 z-10 bg-(--app-card) max-w-48 truncate py-2 pr-2">
+              {{ row.name }}
+            </td>
             <td class="py-2 pr-2 text-right">{{ row.count }}</td>
             <td class="py-2 pr-2 text-right"><Money :cents="sign * row.averageCents" /></td>
             <td class="py-2 text-right"><Money :cents="sign * row.sumCents" colored /></td>

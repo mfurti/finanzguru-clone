@@ -21,7 +21,9 @@ function select(row: ContractRow): void {
       <table class="w-full min-w-[720px] text-sm">
         <thead class="text-left text-muted">
           <tr class="border-b border-default">
-            <th class="py-2 pr-2 font-medium">{{ t('contracts.columns.name') }}</th>
+            <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium">
+              {{ t('contracts.columns.name') }}
+            </th>
             <th class="py-2 pr-2 font-medium">{{ t('contracts.columns.area') }}</th>
             <th class="py-2 pr-2 font-medium">{{ t('contracts.columns.interval') }}</th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('contracts.columns.amount') }}</th>
@@ -41,7 +43,7 @@ function select(row: ContractRow): void {
             :data-testid="`contract-row-${row.id}`"
             @click="select(row)"
           >
-            <td class="py-2 pr-2">
+            <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
               <span class="font-medium">{{
                 row.insuranceType ? t(`insurance.types.${row.insuranceType}`) : row.name
               }}</span>

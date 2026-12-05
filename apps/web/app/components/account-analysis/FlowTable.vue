@@ -17,7 +17,9 @@ const rows = computed(() => [...props.months].reverse())
       <table class="w-full min-w-[640px] text-sm">
         <thead class="text-left text-muted">
           <tr class="border-b border-default">
-            <th class="py-2 pr-2 font-medium">{{ t('accountAnalysis.flow.month') }}</th>
+            <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium">
+              {{ t('accountAnalysis.flow.month') }}
+            </th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('accountAnalysis.flow.income') }}</th>
             <th class="py-2 pr-2 text-right font-medium">
               {{ t('accountAnalysis.flow.consumption') }}
@@ -38,7 +40,9 @@ const rows = computed(() => [...props.months].reverse())
             :data-testid="`flow-row-${row.from}`"
             @click="emit('select', row)"
           >
-            <td class="py-2 pr-2 whitespace-nowrap">{{ row.label }}</td>
+            <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 whitespace-nowrap">
+              {{ row.label }}
+            </td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.incomeCents" colored /></td>
             <td class="py-2 pr-2 text-right"><Money :cents="-row.consumptionCents" colored /></td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.savedCents" /></td>

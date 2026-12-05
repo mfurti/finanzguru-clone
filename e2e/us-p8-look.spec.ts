@@ -12,7 +12,9 @@ const PAGES = [
   '/investments/taxes',
   '/budget',
   '/budget/sankey',
-  '/budget/budgets',
+  '/analysis',
+  '/analysis/forecast',
+  '/analysis/contracts',
   '/insurance',
   '/settings/categories',
 ]

@@ -102,7 +102,7 @@
 
 ## Phase 11: Polish
 
-- [ ] T029 Layout and performance: add all new views (`/analysis`, `/analysis/flow`, `/analysis/forecast`, `/analysis/contracts`, `/analysis/counterparties`, `/analysis/interest`) and `/budget` to `e2e/layout-guard.spec.ts` (360 px, light/dark, no sideways page overflow); check every `/api/account-analysis/*` and `/api/contracts*` response under 500 ms with the perf seed (`apps/api/src/database/perf-seed.ts`), fix slow queries if needed.
+- [X] T029 Layout and performance: add all new views (`/analysis`, `/analysis/flow`, `/analysis/forecast`, `/analysis/contracts`, `/analysis/counterparties`, `/analysis/interest`) and `/budget` to `e2e/layout-guard.spec.ts` (360 px, light/dark, no sideways page overflow); check every `/api/account-analysis/*` and `/api/contracts*` response under 500 ms with the perf seed (`apps/api/src/database/perf-seed.ts`), fix slow queries if needed.
 - [ ] T030 Quickstart run Q1–Q18 on the dev server incl. 360 px light/dark; results in the status table of `specs/018-account-analysis/quickstart.md`; spec status "Implemented" in `specs/018-account-analysis/spec.md`.
 
 ## Dependencies
