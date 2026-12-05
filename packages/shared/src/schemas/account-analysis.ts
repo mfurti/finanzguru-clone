@@ -108,3 +108,20 @@ export const analysisForecast = z.object({
   missing: z.array(z.enum(['variable', 'income'])),
 })
 export type AnalysisForecast = z.infer<typeof analysisForecast>
+
+const counterpartyRow = z.object({
+  key: z.string(),
+  name: z.string(),
+  count: z.number().int(),
+  sumCents: cents,
+  averageCents: cents,
+})
+
+/** `GET /api/account-analysis/counterparties` (018 US6). */
+export const analysisCounterparties = z.object({
+  from: isoDate,
+  to: isoDate,
+  payees: z.array(counterpartyRow),
+  payers: z.array(counterpartyRow),
+})
+export type AnalysisCounterparties = z.infer<typeof analysisCounterparties>

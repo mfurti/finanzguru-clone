@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import {
+  type AnalysisCounterparties,
   type AnalysisFlow,
   type AnalysisOverview,
   type AnalysisQuery,
@@ -11,7 +12,13 @@ import { and, asc, inArray, min, sql } from 'drizzle-orm'
 import { DB } from '../../database/database.constants'
 import type { AppDatabase } from '../../database/drizzle.module'
 import { account, transaction } from '../../database/schema'
-import { type AnalysisTx, kpis, markDepotTransfers, monthRows } from '../../domain/account-analysis'
+import {
+  type AnalysisTx,
+  counterparties,
+  kpis,
+  markDepotTransfers,
+  monthRows,
+} from '../../domain/account-analysis'
 import type { CategoryInfo } from '../../domain/cashflow'
 import { addMonths, lastPeriods, periodBounds, todayIso } from '../../domain/period'
 import { CashflowService } from '../cashflow/cashflow.service'
@@ -183,5 +190,12 @@ export class AccountAnalysisService {
     const periods = this.months(this.rangeFrom(query.range, ids, today), today)
     const txs = this.bookings(ids, addMonths(periods[0]!.from, -12), today)
     return { months: monthRows(txs, this.categories(), periods, today, this.startDay()) }
+  }
+
+  /** Payees and payers of the range (018 US6). */
+  counterpartyData(query: AnalysisQuery, today = todayIso()): AnalysisCounterparties {
+    const ids = this.bankAccounts(query.accounts).map((acc) => acc.id)
+    const from = this.rangeFrom(query.range, ids, today)
+    return { from, to: today, ...counterparties(this.bookings(ids, from, today)) }
   }
 }

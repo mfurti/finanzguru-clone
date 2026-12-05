@@ -2,6 +2,7 @@ import type { CategoryInfo } from '../../src/domain/cashflow'
 import { describe, expect, it } from 'vitest'
 import {
   type AnalysisTx,
+  counterparties,
   kpis,
   markDepotTransfers,
   monthRows,
@@ -142,5 +143,33 @@ describe('account analysis domain (018 T003)', () => {
       [{ name: 'Demo Referenzkonto', iban: 'DE89370400440532013000' }],
     )
     expect(marked.map((row) => row.toDepot)).toEqual([true, true, false, false])
+  })
+
+  it('groups payees and payers by counterparty, without transfers (018 T023)', () => {
+    const row = (
+      date: string,
+      cents: number,
+      counterparty: string | null,
+      extra: Partial<AnalysisTx> = {},
+    ) => ({
+      ...tx(date, cents, extra),
+      counterparty,
+    })
+    const result = counterparties([
+      row('2026-11-01', -420, 'SUPERMARKT A'),
+      row('2026-11-08', -381, 'Supermarkt A'),
+      row('2026-11-03', -42000, 'Miete WG'),
+      row('2026-11-01', 60000, 'Eltern'),
+      row('2026-11-05', -30000, 'Tagesgeld', { type: 'transfer' }),
+      row('2026-11-06', -25000, 'Depot', { type: 'transfer', toDepot: true }),
+      row('2026-11-07', -100, null),
+    ])
+    expect(result.payees).toEqual([
+      { key: 'mietewg', name: 'Miete WG', count: 1, sumCents: 42000, averageCents: 42000 },
+      { key: 'supermarkta', name: 'Supermarkt A', count: 2, sumCents: 801, averageCents: 400 },
+    ])
+    expect(result.payers).toEqual([
+      { key: 'eltern', name: 'Eltern', count: 1, sumCents: 60000, averageCents: 60000 },
+    ])
   })
 })

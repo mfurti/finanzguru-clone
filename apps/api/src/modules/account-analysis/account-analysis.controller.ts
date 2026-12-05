@@ -1,6 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
-import { type AnalysisFlow, type AnalysisOverview, analysisQuery } from '@finance/shared'
+import {
+  type AnalysisCounterparties,
+  type AnalysisFlow,
+  type AnalysisOverview,
+  analysisQuery,
+} from '@finance/shared'
 import { createZodDto } from 'nestjs-zod'
 import { AccountAnalysisService } from './account-analysis.service'
 
@@ -20,5 +25,10 @@ export class AccountAnalysisController {
   @Get('flow')
   flow(@Query() query: AnalysisQueryDto): AnalysisFlow {
     return this.analysis.flow(query)
+  }
+
+  @Get('counterparties')
+  counterparties(@Query() query: AnalysisQueryDto): AnalysisCounterparties {
+    return this.analysis.counterpartyData(query)
   }
 }

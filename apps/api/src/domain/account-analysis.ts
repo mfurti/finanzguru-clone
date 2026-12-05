@@ -8,6 +8,7 @@
 import type { PeriodBounds } from '@finance/shared'
 import { type CashflowTx, type CategoryInfo, relevant } from './cashflow'
 import { ratio } from './money'
+import { normalizeCounterparty } from './recurring'
 import { shiftPeriod } from './period'
 
 export { BANK_ACCOUNT_TYPES } from '@finance/shared'
@@ -151,4 +152,64 @@ export function markDepotTransfers<T extends CashflowTx>(
       ((!!tx.counterpartyIban && ibans.has(tx.counterpartyIban.replace(/\s/g, '').toUpperCase())) ||
         (!!tx.counterparty && names.has(tx.counterparty.trim().toLowerCase()))),
   }))
+}
+
+export interface CounterpartyRow {
+  /** Normalized counterparty (018 R14). */
+  key: string
+  /** Spelling of the latest booking. */
+  name: string
+  count: number
+  /** Absolute sum. */
+  sumCents: number
+  averageCents: number
+}
+
+/**
+ * Payees (outflows) and payers (inflows) of the counted bookings, grouped by normalized
+ * counterparty, largest sum first (018 US6). Transfers and depot bookings are left out.
+ */
+export function counterparties(txs: readonly (AnalysisTx & { counterparty: string | null })[]): {
+  payees: CounterpartyRow[]
+  payers: CounterpartyRow[]
+} {
+  const groups = new Map<
+    string,
+    { name: string; date: string; count: number; sum: number; out: boolean }
+  >()
+  for (const tx of txs) {
+    if (tx.toDepot || !relevant(tx) || !tx.counterparty || tx.amountCents === 0) continue
+    const out = tx.amountCents < 0
+    const key = `${out ? 'out' : 'in'}|${normalizeCounterparty(tx.counterparty) || tx.counterparty}`
+    const group = groups.get(key) ?? {
+      name: tx.counterparty,
+      date: tx.bookingDate,
+      count: 0,
+      sum: 0,
+      out,
+    }
+    if (tx.bookingDate >= group.date) {
+      group.name = tx.counterparty
+      group.date = tx.bookingDate
+    }
+    group.count++
+    group.sum += Math.abs(tx.amountCents)
+    groups.set(key, group)
+  }
+  const rows = [...groups].map(([key, group]) => ({
+    out: group.out,
+    row: {
+      key: key.slice(key.indexOf('|') + 1),
+      name: group.name,
+      count: group.count,
+      sumCents: group.sum,
+      averageCents: Number(ratio(group.sum, group.count, 0)),
+    },
+  }))
+  const sorted = (out: boolean) =>
+    rows
+      .filter((item) => item.out === out)
+      .map((item) => item.row)
+      .sort((a, b) => b.sumCents - a.sumCents || a.name.localeCompare(b.name))
+  return { payees: sorted(true), payers: sorted(false) }
 }
