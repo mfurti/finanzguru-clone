@@ -25,15 +25,22 @@ test('a subcategory moves to another category and back, keeping its bookings (Q1
   page,
 }) => {
   const before = await categories(page)
-  const source = before.find((node) => node.kind === 'expense' && node.children.length >= 2)!
-  // The neighbour in the list, so source and target fit on one screen for dragging.
-  const index = before.indexOf(source)
-  const target = [before[index + 1], before[index - 1]].find(
-    (node) =>
-      !!node &&
-      node.kind === 'expense' &&
-      !node.children.some((child) => source.children.some((sub) => sub.name === child.name)),
+  // An expense category with at least two subcategories and an expense neighbour in the list,
+  // so source and target fit on one screen for dragging (018 added "Bank und Kredit ›
+  // Kreditzinsen", whose neighbour is the income category).
+  const neighbour = (node: CategoryNode) => {
+    const index = before.indexOf(node)
+    return [before[index + 1], before[index - 1]].find(
+      (other) =>
+        !!other &&
+        other.kind === 'expense' &&
+        !other.children.some((child) => node.children.some((sub) => sub.name === child.name)),
+    )
+  }
+  const source = before.find(
+    (node) => node.kind === 'expense' && node.children.length >= 2 && !!neighbour(node),
   )!
+  const target = neighbour(source)!
   const child = source.children.find((sub) => !sub.isDefault) ?? source.children[0]!
   const bookings = async () =>
     (await (await page.request.get(`/api/transactions?categoryId=${child.id}&pageSize=1`)).json())

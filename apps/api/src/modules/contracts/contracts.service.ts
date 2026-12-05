@@ -46,6 +46,13 @@ import { AccountAnalysisService } from '../account-analysis/account-analysis.ser
 
 type ContractRecord = typeof contract.$inferSelect
 
+/**
+ * A contract with a real deadline: a minimum term or an automatic extension. A contract
+ * that can be cancelled every month needs no reminder and is not "kündbar bald" (018 R8).
+ */
+const hasDeadline = (row: { minimumTermMonths: number | null; renewal: string }) =>
+  row.minimumTermMonths !== null || row.renewal === 'extend'
+
 /** Contracts of the owner plus insurance premiums as read-only rows (018 US3, R5). */
 @Injectable()
 export class ContractsService {
@@ -292,7 +299,7 @@ export class ContractsService {
   reminders(today = todayIso()): ContractReminder[] {
     return this.records().flatMap((record) => {
       const row = this.toRow(record, today)
-      if (row.status !== 'active' || !row.contractEnd) return []
+      if (row.status !== 'active' || !row.contractEnd || !hasDeadline(record)) return []
       const { endDate, cancellableBy } = row.contractEnd
       return reminderDue(cancellableBy, record.reminderDays, record.reminderDismissedFor, today)
         ? [{ contractId: record.id, name: record.name, endDate, cancellableBy }]
@@ -407,7 +414,7 @@ export class ContractsService {
       yearlyCents: yearly,
       incomeShare: ratio(monthly, avgIncome, 6),
       cancellableSoon: rows.filter(
-        (row) => row.contractEnd && row.contractEnd.cancellableBy <= soon,
+        (row) => row.contractEnd && hasDeadline(row) && row.contractEnd.cancellableBy <= soon,
       ).length,
       byArea: [...byArea]
         .map(([area, monthlyCents]) => ({ area, monthlyCents }))

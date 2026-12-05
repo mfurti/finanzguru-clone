@@ -38,4 +38,21 @@ pnpm test:e2e
 
 ## Status
 
-To be filled after implementation (which scenarios were run, on which data, what is left to the owner).
+Run on 2026-12-05 on the local E2E server (demo data, ports 3200/3201) with the full Playwright suite (desktop and 360 px mobile), plus screenshots of every new view in light and dark mode at 1280 px and 360 px.
+
+| # | Result | Covered by |
+|---|---|---|
+| Q1–Q3 | Pass | `e2e/us018-overview.spec.ts`; the demo has one bank account, so Q3 checks that the filter leaves only that account |
+| Q4–Q5 | Pass | `e2e/us018-flow.spec.ts` (saldo equals the bookings to the cent) |
+| Q6–Q9 | Pass | `e2e/us018-contracts.spec.ts`; Q7 checks end 31.01.2027 / kündbar bis 31.12.2026 and the reminder of a contract with a minimum term; Q8 uses an insurance created in the test (the demo insurance payments stay the 012 insurance suggestion) |
+| Q10–Q12 | Pass | `e2e/us018-forecast.spec.ts`; SC-004 (range holds the month end in ≥ 4 of 6 demo months) in `apps/api/test/e2e/forecast.e2e-spec.ts` |
+| Q13 | Pass | `e2e/us018-budget-merge.spec.ts`, `e2e/section-nav.spec.ts` |
+| Q14 | Pass | `e2e/us018-counterparties.spec.ts` |
+| Q15 | Pass | `e2e/us018-interest.spec.ts` |
+| Q16 | Pass | `e2e/us018-investment-bookings.spec.ts` |
+| Q17 | Pass | `e2e/us018-checkbox-hover.spec.ts` (light and dark) |
+| Q18 | Pass | `e2e/layout-guard.spec.ts` (375/768/1440 px, all Analyse views and Budget) |
+
+Performance: every Analyse and contract endpoint answers in under 80 ms (p95) with the perf seed (`pnpm --filter api perf`, target < 500 ms).
+
+Left to the owner: a look at the Analyse tab with the real accounts and bookings on the dev server (regular income, contracts, the forecast), and taking over real contract suggestions.

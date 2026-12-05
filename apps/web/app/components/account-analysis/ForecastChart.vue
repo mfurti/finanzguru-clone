@@ -34,7 +34,11 @@ const band = [
   (point: Point) =>
     point.index >= todayIndex.value ? (point.highCents - point.lowCents) / 100 : undefined,
 ]
-const lowest = computed(() => points.value.filter((point) => point.date === props.data.lowest.date))
+/** Only the lowest expected point gets a dot (the scatter uses the container's data). */
+const lowestY = computed(
+  () => (point: Point) =>
+    point.date === props.data.lowest.date && !point.actual ? point.balanceCents / 100 : undefined,
+)
 const tick = (index: number) => {
   const point = points.value[Math.round(index)]
   return point ? formatDate(point.date).slice(0, 6) : ''
@@ -63,13 +67,7 @@ const tooltip = (point: Point) =>
           :line-width="2"
           :line-dash-array="[6, 5]"
         />
-        <VisScatter
-          :data="lowest"
-          :x="x"
-          :y="(point: Point) => point.balanceCents / 100"
-          color="var(--color-rose-500)"
-          :size="10"
-        />
+        <VisScatter :x="x" :y="lowestY" color="var(--color-rose-500)" :size="10" />
         <VisAxis type="x" :tick-format="tick" :num-ticks="5" :grid-line="false" />
         <VisAxis
           type="y"

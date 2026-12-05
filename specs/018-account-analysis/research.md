@@ -32,7 +32,7 @@
   - Without minimum term: next possible end = end of the current interval period; with a notice period of n months, "kündbar bis" = that end − n months (moved forward by whole intervals until it is ≥ today).
   - With minimum term m months from `startDate`: first end = start + m months − 1 day. Before it: "kündbar bis" = first end − notice. After it: renewal `monthly` → like "without minimum term" with monthly periods; renewal `extend` k months → ends at first end + j·k months, the first one whose "kündbar bis" ≥ today.
   - Notice 0 → "kündbar bis" = the end date itself.
-  - Next payment = last linked payment date + interval (or start date stepped by interval when none is linked), clamped to month end (31.01 + 1 month = 28/29.02).
+  - Next payment = last linked payment date + interval (a month-end payment stays at the month end); without a linked payment the start date stepped by the interval up to today, clamped to month end (31.01 + 1 month = 28/29.02). (T019: stepping from the start date also after a payment put the rent of a contract started on the 20th, paid on the 3rd, a second time into the month.)
 - **Rationale**: SC-003 needs a deterministic, testable rule.
 
 ## R6 – Linking payments to contracts

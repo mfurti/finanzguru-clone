@@ -48,10 +48,11 @@ test.describe('018 US1 Analyse › Überblick', () => {
       accounts.find((acc) => acc.type === 'savings') ??
       accounts.find((acc) => acc.type === 'checking')!
     await page.goto('/analysis')
-    const total = await page.getByTestId('kpi-total').textContent()
     await page.getByTestId(`account-split-${savings.id}`).click()
     await expect(page).toHaveURL(new RegExp(`accounts=${savings.id}`))
-    await expect(page.getByTestId('kpi-total')).not.toHaveText(total ?? '')
+    // Only the chosen account is left in the figures.
+    await expect(page.locator('[data-testid^="account-split-"]')).toHaveCount(1)
+    await expect(page.getByTestId(`account-split-${savings.id}`)).toBeVisible()
     await page.getByTestId('analysis-range-6m').click()
     await expect(page).toHaveURL(/range=6m/)
     await page.reload()

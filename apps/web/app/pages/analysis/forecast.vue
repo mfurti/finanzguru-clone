@@ -134,7 +134,7 @@ async function saveLimit(): Promise<void> {
           </p>
         </UCard>
       </div>
-      <div class="grid gap-4 xl:grid-cols-2">
+      <div class="grid gap-4">
         <ForecastTable :data="data" />
         <ForecastChart :data="data" />
       </div>

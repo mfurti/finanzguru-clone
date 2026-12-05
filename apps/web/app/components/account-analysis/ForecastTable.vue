@@ -12,6 +12,8 @@ type Row = AnalysisForecast['rows'][number]
 const label = (row: Row) =>
   ['fixed', 'variable', 'saving'].includes(row.key) ? t(`forecast.rows.${row.key}`) : row.label
 const sign = (row: Row) => (row.kind === 'income' ? 1 : -1)
+/** Negates without producing -0 (shown as "-0,00 €"). */
+const neg = (cents: number) => (cents === 0 ? 0 : -cents)
 const income = computed(() => props.data.rows.filter((row) => row.kind === 'income'))
 const expenses = computed(() =>
   props.data.rows.filter((row) => row.kind === 'fixed' || row.kind === 'variable'),
@@ -52,7 +54,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
                 </span>
               </td>
               <td class="py-2 pr-2 text-right">
-                <Money v-if="row.actualCents" :cents="sign(row) * row.actualCents" colored />
+                <Money v-if="row.actualCents" :cents="neg(-sign(row) * row.actualCents)" colored />
                 <span v-else class="text-muted">–</span>
               </td>
               <td class="py-2 pr-2 text-right">
@@ -68,7 +70,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
               <template v-for="key in ['actual', 'expected', 'total'] as const" :key="key">
                 <td class="py-2 pr-2 text-right last:pr-0">
                   <Money
-                    :cents="group === income ? data.incomeCents[key] : -data.expenseCents[key]"
+                    :cents="group === income ? data.incomeCents[key] : neg(data.expenseCents[key])"
                     colored
                   />
                 </td>
@@ -89,9 +91,9 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
             <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
               {{ t('forecast.rows.saving') }}
             </td>
-            <td class="py-2 pr-2 text-right"><Money :cents="-row.actualCents" /></td>
-            <td class="py-2 pr-2 text-right"><Money :cents="-row.expectedCents" /></td>
-            <td class="py-2 text-right"><Money :cents="-row.totalCents" /></td>
+            <td class="py-2 pr-2 text-right"><Money :cents="neg(row.actualCents)" /></td>
+            <td class="py-2 pr-2 text-right"><Money :cents="neg(row.expectedCents)" /></td>
+            <td class="py-2 text-right"><Money :cents="neg(row.totalCents)" /></td>
           </tr>
         </tbody>
       </table>
