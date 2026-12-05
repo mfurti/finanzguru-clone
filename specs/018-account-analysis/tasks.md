@@ -81,7 +81,7 @@
 
 **Independent test**: quickstart Q15.
 
-- [ ] T025 [US7] API `GET /api/account-analysis/interest` (categories "Einnahmen › Zinsen", "Bank und Kredit › Kontoführung", "Bank und Kredit › Kreditzinsen" found by name within their main category; per year sums and net; accounts with fees in the last 12 months) with unit tests and e2e `apps/api/test/e2e/account-analysis-interest.e2e-spec.ts` (missing categories → `null` entries, empty years).
+- [X] T025 [US7] API `GET /api/account-analysis/interest` (categories "Einnahmen › Zinsen", "Bank und Kredit › Kontoführung", "Bank und Kredit › Kreditzinsen" found by name within their main category; per year sums and net; accounts with fees in the last 12 months) with unit tests and e2e `apps/api/test/e2e/account-analysis-interest.e2e-spec.ts` (missing categories → `null` entries, empty years).
 - [ ] T026 [US7] Page `apps/web/app/pages/analysis/interest.vue` (`interest-table`, `fee-accounts`, `interest-empty` naming the categories), nav item; component test; Playwright `e2e/us018-interest.spec.ts` (Q15, demo bookings with interest and fees).
 
 ## Phase 9: User Story 8 – Investments › Buchungen in one card (P3)

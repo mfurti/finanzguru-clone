@@ -125,3 +125,25 @@ export const analysisCounterparties = z.object({
   payers: z.array(counterpartyRow),
 })
 export type AnalysisCounterparties = z.infer<typeof analysisCounterparties>
+
+const namedCategory = z.object({ id: z.string(), name: z.string() }).nullable()
+
+/** `GET /api/account-analysis/interest` (018 US7). */
+export const analysisInterest = z.object({
+  categories: z.object({
+    interest: namedCategory,
+    fees: namedCategory,
+    creditInterest: namedCategory,
+  }),
+  years: z.array(
+    z.object({
+      year: z.number().int(),
+      interestCents: cents,
+      feesCents: cents,
+      creditInterestCents: cents,
+      netCents: cents,
+    }),
+  ),
+  feeAccounts: z.array(z.object({ id: z.string(), name: z.string(), feesCents: cents })),
+})
+export type AnalysisInterest = z.infer<typeof analysisInterest>

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common'
 import {
   type AnalysisCounterparties,
+  type AnalysisInterest,
   type AnalysisFlow,
   type AnalysisOverview,
   type AnalysisQuery,
@@ -197,5 +198,74 @@ export class AccountAnalysisService {
     const ids = this.bankAccounts(query.accounts).map((acc) => acc.id)
     const from = this.rangeFrom(query.range, ids, today)
     return { from, to: today, ...counterparties(this.bookings(ids, from, today)) }
+  }
+
+  /** A subcategory by name within its main category, or null (018 R14). */
+  private subcategory(main: string, name: string): { id: string; name: string } | null {
+    const categories = [...this.categories().values()]
+    const parent = categories.find((item) => item.parentId === null && item.name === main)
+    const child =
+      parent && categories.find((item) => item.parentId === parent.id && item.name === name)
+    return child ? { id: child.id, name: `${main} › ${name}` } : null
+  }
+
+  /**
+   * Interest earned, account fees and overdraft/credit interest per year, and the accounts
+   * with fees in the last 12 months (018 US7, R14). Amounts are positive.
+   */
+  interest(query: Pick<AnalysisQuery, 'accounts'>, today = todayIso()): AnalysisInterest {
+    const accounts = this.bankAccounts(query.accounts)
+    const ids = accounts.map((acc) => acc.id)
+    const categories = {
+      interest: this.subcategory('Einnahmen', 'Zinsen'),
+      fees: this.subcategory('Bank und Kredit', 'Kontoführung'),
+      creditInterest: this.subcategory('Bank und Kredit', 'Kreditzinsen'),
+    }
+    const wanted = Object.values(categories).flatMap((item) => (item ? [item.id] : []))
+    const rows =
+      ids.length === 0 || wanted.length === 0
+        ? []
+        : this.db
+            .select({
+              accountId: transaction.accountId,
+              date: transaction.bookingDate,
+              amountCents: transaction.amountCents,
+              categoryId: transaction.categoryId,
+            })
+            .from(transaction)
+            .where(
+              and(inArray(transaction.accountId, ids), inArray(transaction.categoryId, wanted)),
+            )
+            .all()
+    const years = new Map<number, { interest: number; fees: number; credit: number }>()
+    const fees = new Map<string, number>()
+    const yearAgo = addMonths(today, -12)
+    for (const row of rows) {
+      const year = Number(row.date.slice(0, 4))
+      const entry = years.get(year) ?? { interest: 0, fees: 0, credit: 0 }
+      if (row.categoryId === categories.interest?.id) entry.interest += row.amountCents
+      if (row.categoryId === categories.fees?.id) {
+        entry.fees -= row.amountCents
+        if (row.date > yearAgo)
+          fees.set(row.accountId, (fees.get(row.accountId) ?? 0) - row.amountCents)
+      }
+      if (row.categoryId === categories.creditInterest?.id) entry.credit -= row.amountCents
+      years.set(year, entry)
+    }
+    return {
+      categories,
+      years: [...years]
+        .sort(([a], [b]) => b - a)
+        .map(([year, entry]) => ({
+          year,
+          interestCents: entry.interest,
+          feesCents: entry.fees,
+          creditInterestCents: entry.credit,
+          netCents: entry.interest - entry.fees - entry.credit,
+        })),
+      feeAccounts: accounts
+        .filter((acc) => (fees.get(acc.id) ?? 0) > 0)
+        .map((acc) => ({ id: acc.id, name: acc.name, feesCents: fees.get(acc.id)! })),
+    }
   }
 }

@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger'
 import {
   type AnalysisCounterparties,
   type AnalysisFlow,
+  type AnalysisInterest,
   type AnalysisOverview,
   analysisQuery,
 } from '@finance/shared'
@@ -30,5 +31,10 @@ export class AccountAnalysisController {
   @Get('counterparties')
   counterparties(@Query() query: AnalysisQueryDto): AnalysisCounterparties {
     return this.analysis.counterpartyData(query)
+  }
+
+  @Get('interest')
+  interest(@Query() query: AnalysisQueryDto): AnalysisInterest {
+    return this.analysis.interest(query)
   }
 }
