@@ -5,6 +5,8 @@ import { DEMO_BENCHMARK, DEMO_INSTRUMENTS, DEMO_START } from '../../database/dem
 import type { AppDatabase } from '../../database/drizzle.module'
 import {
   account,
+  contract,
+  expectedAmount,
   customGrouping,
   exemptionOrder,
   institution,
@@ -74,6 +76,11 @@ export class DemoService {
               .from(transaction)
               .where(inArray(transaction.accountId, accounts))
               .all().length
+      // Contracts and expected amounts of the demo accounts (018) go with them.
+      if (accounts.length > 0) {
+        tx.delete(contract).where(inArray(contract.accountId, accounts)).run()
+        tx.delete(expectedAmount).where(inArray(expectedAmount.accountId, accounts)).run()
+      }
       if (accounts.length > 0) {
         tx.update(account)
           .set({ parentAccountId: null })

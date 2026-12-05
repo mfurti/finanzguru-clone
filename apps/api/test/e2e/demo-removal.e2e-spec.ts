@@ -88,6 +88,8 @@ describe('demo removal (013 T002)', () => {
     ).toBeUndefined()
 
     expect((await call('GET', '/api/demo')).json()).toEqual({ present: false })
+    // 018: the demo contracts and the demo insurance go with the demo.
+    expect((await call('GET', '/api/contracts')).json()).toEqual([])
     expect((await call('DELETE', '/api/demo')).statusCode).toBe(404)
   })
 
