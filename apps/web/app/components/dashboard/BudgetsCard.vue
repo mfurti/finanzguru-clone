@@ -12,7 +12,7 @@ const { data } = await useApi<BudgetDto[]>('/api/budgets', {
 <template>
   <UCard data-testid="budgets-card">
     <template #header>
-      <CardTitle :title="t('overview.budgets.title')" to="/budget/budgets" />
+      <CardTitle :title="t('overview.budgets.title')" to="/budget" />
     </template>
     <EmptyState
       v-if="(data?.length ?? 0) === 0"
@@ -20,7 +20,7 @@ const { data } = await useApi<BudgetDto[]>('/api/budgets', {
       :description="t('overview.budgets.emptyDescription')"
       icon="i-lucide-piggy-bank"
       :action-label="t('overview.budgets.create')"
-      action-to="/budget/budgets"
+      action-to="/budget"
     />
     <BudgetProgressList v-else :budgets="data!" />
   </UCard>

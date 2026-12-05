@@ -5,6 +5,8 @@ import type { FetchError } from 'ofetch'
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{
   edit?: { id: string; categoryId: string; limitCents: number } | null
+  /** Category preset for a new budget (018 US5: "＋ Budget" in the category list). */
+  categoryId?: string | null
 }>()
 const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
@@ -16,7 +18,7 @@ watch(open, (isOpen) => {
   if (!isOpen) return
   error.value = null
   Object.assign(form, {
-    categoryId: props.edit?.categoryId ?? '',
+    categoryId: props.edit?.categoryId ?? props.categoryId ?? '',
     limit: props.edit ? props.edit.limitCents / 100 : 0,
   })
 })

@@ -8,7 +8,6 @@ const route = useRoute()
 const VIEWS = [
   ['analysis', '/budget'],
   ['sankey', '/budget/sankey'],
-  ['budgets', '/budget/budgets'],
 ] as const
 
 const items = computed<SectionNavItem[]>(() =>

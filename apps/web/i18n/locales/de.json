@@ -555,14 +555,16 @@
       "delete": "Budget löschen"
     },
     "nav": {
-      "analysis": "Analyse",
+      "analysis": "Kategorien & Budgets",
       "sankey": "Sankey",
       "budgets": "Budgets"
     },
     "chart": {
       "title": "Verteilung",
       "total": "Gesamt"
-    }
+    },
+    "ofBudget": "von {budget}",
+    "setBudget": "Budget für {name} festlegen"
   },
   "categories": {
     "title": "Kategorien",
@@ -916,7 +918,8 @@
     "deleteConfirm": "Budget „{name}“ löschen?",
     "empty": "Noch keine Budgets",
     "emptyTitle": "Leg dein erstes Budget an",
-    "emptyInfo": "Lege ein Budget an, um Ausgaben je Kategorie zu begrenzen."
+    "emptyInfo": "Lege ein Budget an, um Ausgaben je Kategorie zu begrenzen.",
+    "emptyHint": "Noch keine Budgets. Lege eines an oder tippe in der Kategorienliste auf ＋."
   },
   "categoryDetail": {
     "history": "Verlauf (12 Monate)",
