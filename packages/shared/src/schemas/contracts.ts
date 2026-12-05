@@ -120,3 +120,20 @@ export const contractReminder = z.object({
   cancellableBy: isoDate,
 })
 export type ContractReminder = z.infer<typeof contractReminder>
+
+/** Contract suggested from recurring bookings (018 R4, FR-011). */
+export const contractSuggestion = z.object({
+  /** `<normalized counterparty>|<direction>|<interval>`. */
+  key: z.string(),
+  counterparty: z.string(),
+  direction: z.enum(MONEY_DIRECTIONS),
+  interval: z.enum(PREMIUM_INTERVALS),
+  amountCents: cents,
+  count: z.number().int(),
+  firstDate: isoDate,
+  lastDate: isoDate,
+  area: z.enum(CONTRACT_AREAS),
+  categoryId: z.string().nullable(),
+  accountId: z.string().nullable(),
+})
+export type ContractSuggestion = z.infer<typeof contractSuggestion>

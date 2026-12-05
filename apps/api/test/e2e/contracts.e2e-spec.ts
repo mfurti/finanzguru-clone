@@ -3,6 +3,7 @@ import type {
   AccountDto,
   ContractDetail,
   ContractReminder,
+  ContractSuggestion,
   ContractRow,
   ContractSummary,
   InsuranceDto,
@@ -205,5 +206,72 @@ describe('contracts API (018 T012)', () => {
     reminders = (await call('GET', '/api/contracts/reminders')).json<ContractReminder[]>()
     expect(reminders.some((item) => item.contractId === row.id)).toBe(false)
     await call('DELETE', `/api/contracts/${row.id}`)
+  })
+
+  it('suggests recurring payments not covered yet and keeps dismissals (T014)', async () => {
+    const accounts = (await call('GET', '/api/accounts')).json<AccountDto[]>()
+    const giro = accounts.find((acc) => acc.type === 'checking')!
+    const day = (monthsAgo: number) => {
+      const date = new Date()
+      date.setUTCDate(10)
+      date.setUTCMonth(date.getUTCMonth() - monthsAgo)
+      return date.toISOString().slice(0, 10)
+    }
+    const ids: string[] = []
+    const book = async (counterparty: string, cents: number, monthsAgo: number) => {
+      const res = await call('POST', '/api/transactions', {
+        accountId: giro.id,
+        bookingDate: day(monthsAgo),
+        amountCents: cents,
+        type: 'expense',
+        counterparty,
+      })
+      ids.push(res.json<{ id: string }>().id)
+    }
+    for (const monthsAgo of [3, 2, 1]) {
+      await book('Vorschlag Musik GmbH', -999, monthsAgo)
+      await book('Vorschlag Cloud AG', -299, monthsAgo)
+      await book('Vorschlag Schutz AG', -1500, monthsAgo)
+    }
+    await call('POST', '/api/insurance', {
+      type: 'legal',
+      provider: 'Vorschlag Schutz AG',
+      premiumCents: 1500,
+      interval: 'monthly',
+      startDate: day(4),
+    })
+    const list = () =>
+      call('GET', '/api/contracts/suggestions').then((res) => res.json<ContractSuggestion[]>())
+    let suggestions = await list()
+    const music = suggestions.find((item) => item.counterparty === 'Vorschlag Musik GmbH')!
+    expect(music).toMatchObject({
+      direction: 'out',
+      interval: 'monthly',
+      amountCents: 999,
+      count: 3,
+    })
+    expect(music.key).toBe('vorschlagmusikgmbh|out|monthly')
+    expect(suggestions.some((item) => item.counterparty === 'Vorschlag Schutz AG')).toBe(false)
+
+    const cloud = suggestions.find((item) => item.counterparty === 'Vorschlag Cloud AG')!
+    expect(
+      (await call('POST', `/api/contracts/suggestions/${encodeURIComponent(cloud.key)}/dismiss`))
+        .statusCode,
+    ).toBe(204)
+    await book('Vorschlag Cloud AG', -329, 0)
+    const created = (
+      await call('POST', '/api/contracts', {
+        name: 'Musik',
+        counterparty: music.counterparty,
+        area: 'streaming',
+        amountCents: music.amountCents,
+        interval: music.interval,
+        startDate: music.firstDate,
+      })
+    ).json<ContractRow>()
+    suggestions = await list()
+    expect(suggestions.some((item) => item.counterparty.startsWith('Vorschlag'))).toBe(false)
+    await call('DELETE', `/api/contracts/${created.id}`)
+    for (const id of ids) await call('DELETE', `/api/transactions/${id}`)
   })
 })

@@ -157,3 +157,16 @@ export function detectRecurring(
   }
   return result.sort((a, b) => b.amountCents - a.amountCents)
 }
+
+/** Typical gap per interval in days, for "is this series still running?". */
+const INTERVAL_DAYS: Readonly<Record<PremiumInterval, number>> = {
+  monthly: 31,
+  quarterly: 92,
+  semiannual: 183,
+  annual: 366,
+}
+
+/** A series is current when its last booking is at most 1.5 intervals (+7 days) ago. */
+export function isCurrentSeries(series: RecurringSeries, today: string): boolean {
+  return daysBetween(series.lastDate, today) <= INTERVAL_DAYS[series.interval] * 1.5 + 7
+}

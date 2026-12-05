@@ -8,12 +8,13 @@ import {
   contractInput,
   type ContractRow,
   type ContractRowArea,
+  type ContractSuggestion,
   type ContractSummary,
   INTERVAL_MONTHS,
   monthlyEquivalentCents,
   nextPaymentDate,
 } from '@finance/shared'
-import { and, asc, eq, gte, inArray, isNotNull } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNotNull, notInArray } from 'drizzle-orm'
 import { DB } from '../../database/database.constants'
 import type { AppDatabase } from '../../database/drizzle.module'
 import {
@@ -21,6 +22,7 @@ import {
   category,
   contract,
   contractPaymentLink,
+  contractSuggestionDismissal,
   insuranceContract,
   transaction,
 } from '../../database/schema'
@@ -31,7 +33,14 @@ import {
   priceChange,
   reminderDue,
 } from '../../domain/contract-links'
+import { guessArea } from '../../domain/contract-area'
 import { ratio } from '../../domain/money'
+import {
+  detectRecurring,
+  isCurrentSeries,
+  normalizeCounterparty,
+  type RecurringBooking,
+} from '../../domain/recurring'
 import { addDays, todayIso } from '../../domain/period'
 import { AccountAnalysisService } from '../account-analysis/account-analysis.service'
 
@@ -403,5 +412,99 @@ export class ContractsService {
         .map(([area, monthlyCents]) => ({ area, monthlyCents }))
         .sort((a, b) => b.monthlyCents - a.monthlyCents),
     }
+  }
+
+  /**
+   * Recurring bookings not yet covered by a contract or an insurance (018 R4, FR-011):
+   * at least 3 in the same rhythm, amounts within ±10 %, still running, not dismissed.
+   */
+  suggestions(today = todayIso()): ContractSuggestion[] {
+    const ids = this.analysis.bankAccounts().map((acc) => acc.id)
+    if (ids.length === 0) return []
+    const rows = this.db
+      .select({
+        date: transaction.bookingDate,
+        amountCents: transaction.amountCents,
+        counterparty: transaction.counterparty,
+        categoryId: transaction.categoryId,
+        accountId: transaction.accountId,
+      })
+      .from(transaction)
+      .where(
+        and(
+          inArray(transaction.accountId, ids),
+          gte(transaction.bookingDate, addDays(today, -800)),
+          isNotNull(transaction.counterparty),
+          notInArray(transaction.type, [
+            'transfer',
+            'buy',
+            'sell',
+            'split',
+            'deposit',
+            'withdrawal',
+          ]),
+        ),
+      )
+      .all()
+    const covered = [
+      ...this.records().map((row) => row.counterparty),
+      ...this.db
+        .select({ provider: insuranceContract.provider })
+        .from(insuranceContract)
+        .all()
+        .map((row) => row.provider),
+    ]
+      .map(normalizeCounterparty)
+      .filter(Boolean)
+    const dismissed = new Set(
+      this.db
+        .select({ key: contractSuggestionDismissal.key })
+        .from(contractSuggestionDismissal)
+        .all()
+        .map((row) => row.key),
+    )
+    const categories = this.analysis.categories()
+    const path = (id: string | null) => {
+      const item = id ? categories.get(id) : undefined
+      if (!item) return null
+      const parent = item.parentId ? categories.get(item.parentId) : undefined
+      return parent ? `${parent.name} › ${item.name}` : item.name
+    }
+    const bookings: RecurringBooking[] = rows
+    const series = [
+      ...detectRecurring(bookings, { minCount: 3, direction: 'out' }),
+      ...detectRecurring(bookings, { minCount: 3, direction: 'in' }),
+    ]
+    return series
+      .filter((item) => isCurrentSeries(item, today) && !dismissed.has(item.key))
+      .filter(
+        (item) =>
+          !covered.some((name) => name.includes(item.normalized) || item.normalized.includes(name)),
+      )
+      .map((item) => {
+        const latest = rows.findLast(
+          (row) =>
+            row.date === item.lastDate &&
+            row.counterparty &&
+            normalizeCounterparty(row.counterparty) === item.normalized,
+        )
+        return {
+          key: item.key,
+          counterparty: item.counterparty,
+          direction: item.direction,
+          interval: item.interval,
+          amountCents: item.amountCents,
+          count: item.count,
+          firstDate: item.firstDate,
+          lastDate: item.lastDate,
+          area: guessArea(path(latest?.categoryId ?? null), item.counterparty),
+          categoryId: latest?.categoryId ?? null,
+          accountId: latest?.accountId ?? null,
+        }
+      })
+  }
+
+  dismissSuggestion(key: string): void {
+    this.db.insert(contractSuggestionDismissal).values({ key }).onConflictDoNothing().run()
   }
 }

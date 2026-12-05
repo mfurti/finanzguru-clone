@@ -20,6 +20,7 @@ import {
   contractPatch,
   type ContractRow,
   contractsQuery,
+  type ContractSuggestion,
   type ContractSummary,
 } from '@finance/shared'
 import { createZodDto } from 'nestjs-zod'
@@ -45,6 +46,17 @@ export class ContractsController {
   @Get('summary')
   summary(): ContractSummary {
     return this.contracts.summary()
+  }
+
+  @Get('suggestions')
+  suggestions(): ContractSuggestion[] {
+    return this.contracts.suggestions()
+  }
+
+  @Post('suggestions/:key/dismiss')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  dismissSuggestion(@Param('key') key: string): void {
+    this.contracts.dismissSuggestion(key)
   }
 
   @Get('reminders')
