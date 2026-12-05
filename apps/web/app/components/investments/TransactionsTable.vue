@@ -232,7 +232,15 @@ const exportUrl = computed(() => {
 </script>
 
 <template>
-  <UCard data-testid="investment-transactions">
+  <!--
+    One card that fits the screen from md on (018 US8): header with filter, the table scrolls
+    inside with a sticky header row, the page switcher stays visible in the footer.
+  -->
+  <UCard
+    class="md:flex md:max-h-[calc(100dvh-13rem)] md:flex-col"
+    :ui="{ body: 'md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden' }"
+    data-testid="investment-transactions"
+  >
     <template #header>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-semibold">
@@ -240,6 +248,7 @@ const exportUrl = computed(() => {
           <span class="text-sm font-normal text-muted">({{ data!.total }})</span>
         </h2>
         <div class="flex gap-2">
+          <slot name="filter" />
           <UDropdownMenu :items="visibilityItems" :content="{ align: 'end' }">
             <UButton
               icon="i-lucide-columns-3"
@@ -276,7 +285,8 @@ const exportUrl = computed(() => {
         v-model:column-visibility="columnVisibility"
         :data="data!.items"
         :columns="columns"
-        class="w-full max-md:hidden"
+        sticky
+        class="w-full max-md:hidden md:min-h-0 md:flex-1"
         data-testid="tx-table"
       />
       <ul class="divide-y divide-default text-sm md:hidden" data-testid="tx-cards">

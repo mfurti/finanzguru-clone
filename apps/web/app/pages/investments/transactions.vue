@@ -88,73 +88,75 @@ const filters = computed(() => ({
 <template>
   <section class="space-y-4">
     <h1 class="sr-only">{{ t('nav.investments') }}</h1>
-    <div class="flex justify-end">
-      <UPopover :content="{ align: 'end' }">
-        <UButton
-          icon="i-lucide-list-filter"
-          variant="soft"
-          color="neutral"
-          :label="t('txws.filter')"
-          data-testid="tx-filter-button"
-        >
-          <template v-if="activeCount > 0" #trailing>
-            <UBadge :label="String(activeCount)" size="sm" data-testid="tx-filter-count" />
+    <TransactionsTable :filters="filters">
+      <template #filter>
+        <UPopover :content="{ align: 'end' }">
+          <UButton
+            icon="i-lucide-list-filter"
+            variant="soft"
+            color="neutral"
+            size="sm"
+            :label="t('txws.filter')"
+            data-testid="tx-filter-button"
+          >
+            <template v-if="activeCount > 0" #trailing>
+              <UBadge :label="String(activeCount)" size="sm" data-testid="tx-filter-count" />
+            </template>
+          </UButton>
+          <template #content>
+            <div class="grid w-[min(92vw,22rem)] gap-3 p-4" data-testid="tx-filters">
+              <UFormField :label="t('investments.tx.type')">
+                <USelect
+                  v-model="type"
+                  :items="typeItems"
+                  class="w-full"
+                  data-testid="tx-filter-type"
+                />
+              </UFormField>
+              <UFormField :label="t('investments.tx.depot')">
+                <USelect
+                  v-model="depot"
+                  :items="depotItems"
+                  class="w-full"
+                  data-testid="tx-filter-depot"
+                />
+              </UFormField>
+              <UFormField :label="t('investments.columns.name')">
+                <USelectMenu
+                  v-model="instrumentId"
+                  :items="instrumentItems"
+                  value-key="value"
+                  class="w-full"
+                  data-testid="tx-filter-security"
+                />
+              </UFormField>
+              <div class="grid grid-cols-2 gap-2">
+                <UFormField :label="t('investments.tx.from')">
+                  <UInput v-model="from" type="date" data-testid="tx-filter-from" />
+                </UFormField>
+                <UFormField :label="t('investments.tx.to')">
+                  <UInput v-model="to" type="date" data-testid="tx-filter-to" />
+                </UFormField>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <UFormField :label="t('txws.filters.minAmount')">
+                  <UInput v-model="min" inputmode="decimal" data-testid="tx-filter-min" />
+                </UFormField>
+                <UFormField :label="t('txws.filters.maxAmount')">
+                  <UInput v-model="max" inputmode="decimal" data-testid="tx-filter-max" />
+                </UFormField>
+              </div>
+              <UButton
+                variant="ghost"
+                color="neutral"
+                :label="t('txws.filters.reset')"
+                class="justify-self-start"
+                @click="reset"
+              />
+            </div>
           </template>
-        </UButton>
-        <template #content>
-          <div class="grid w-[min(92vw,22rem)] gap-3 p-4" data-testid="tx-filters">
-            <UFormField :label="t('investments.tx.type')">
-              <USelect
-                v-model="type"
-                :items="typeItems"
-                class="w-full"
-                data-testid="tx-filter-type"
-              />
-            </UFormField>
-            <UFormField :label="t('investments.tx.depot')">
-              <USelect
-                v-model="depot"
-                :items="depotItems"
-                class="w-full"
-                data-testid="tx-filter-depot"
-              />
-            </UFormField>
-            <UFormField :label="t('investments.columns.name')">
-              <USelectMenu
-                v-model="instrumentId"
-                :items="instrumentItems"
-                value-key="value"
-                class="w-full"
-                data-testid="tx-filter-security"
-              />
-            </UFormField>
-            <div class="grid grid-cols-2 gap-2">
-              <UFormField :label="t('investments.tx.from')">
-                <UInput v-model="from" type="date" data-testid="tx-filter-from" />
-              </UFormField>
-              <UFormField :label="t('investments.tx.to')">
-                <UInput v-model="to" type="date" data-testid="tx-filter-to" />
-              </UFormField>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <UFormField :label="t('txws.filters.minAmount')">
-                <UInput v-model="min" inputmode="decimal" data-testid="tx-filter-min" />
-              </UFormField>
-              <UFormField :label="t('txws.filters.maxAmount')">
-                <UInput v-model="max" inputmode="decimal" data-testid="tx-filter-max" />
-              </UFormField>
-            </div>
-            <UButton
-              variant="ghost"
-              color="neutral"
-              :label="t('txws.filters.reset')"
-              class="justify-self-start"
-              @click="reset"
-            />
-          </div>
-        </template>
-      </UPopover>
-    </div>
-    <TransactionsTable :filters="filters" />
+        </UPopover>
+      </template>
+    </TransactionsTable>
   </section>
 </template>

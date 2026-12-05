@@ -90,7 +90,7 @@
 
 **Independent test**: quickstart Q16.
 
-- [ ] T027 [US8] Move the filter popover from `apps/web/app/pages/investments/transactions.vue` into the header of `apps/web/app/components/investments/TransactionsTable.vue` (slot), card height limited to the viewport on `md`+ with the table area scrolling and a sticky header row, page switcher inside the card (R10); below `md` the card grows with the page; component test update; Playwright case in `e2e/us018-investment-bookings.spec.ts` (Q16 at 1280 × 800: page switcher visible without page scroll, header sticky after scrolling the table; 360 px no overflow) and existing investments e2e green.
+- [X] T027 [US8] Move the filter popover from `apps/web/app/pages/investments/transactions.vue` into the header of `apps/web/app/components/investments/TransactionsTable.vue` (slot), card height limited to the viewport on `md`+ with the table area scrolling and a sticky header row, page switcher inside the card (R10); below `md` the card grows with the page; component test update; Playwright case in `e2e/us018-investment-bookings.spec.ts` (Q16 at 1280 × 800: page switcher visible without page scroll, header sticky after scrolling the table; 360 px no overflow) and existing investments e2e green.
 
 ## Phase 10: User Story 9 – Hover on checkboxes (P3)
 
