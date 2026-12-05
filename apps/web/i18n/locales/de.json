@@ -1331,6 +1331,33 @@
       "contractNumber": "Vertragsnummer",
       "note": "Notiz",
       "preview": "Vertragsende {end}, kündbar bis {by}"
+    },
+    "detail": {
+      "months": "{n} Monate",
+      "extends": "verlängert sich um {n} Monate",
+      "perMonth": "pro Monat",
+      "end": "Vertragsende {date}",
+      "priceChange": "seit {date}:",
+      "payments": "Zahlungen",
+      "noPayments": "Noch keine Zahlungen zugeordnet.",
+      "unlink": "Zuordnung lösen",
+      "cancelTitle": "Gekündigt?",
+      "endDate": "Vertragsende",
+      "markCancelled": "Als gekündigt markieren",
+      "confirmDelete": "Wirklich löschen"
+    },
+    "suggestions": {
+      "empty": "Keine neuen Vorschläge.",
+      "count": "{n} Zahlungen seit {date}",
+      "accept": "Als Vertrag anlegen",
+      "dismiss": "Ignorieren",
+      "rule": "Ein Vorschlag erscheint, wenn derselbe Empfänger mindestens 3-mal im gleichen Rhythmus bucht und die Beträge höchstens 10 % auseinanderliegen."
+    },
+    "reminder": {
+      "title": "{name}: kündbar bis {date}",
+      "description": "Sonst läuft der Vertrag über das Vertragsende am {date} hinaus weiter.",
+      "open": "Ansehen",
+      "dismiss": "Erledigt"
     }
   }
 }
