@@ -1359,5 +1359,67 @@
       "open": "Ansehen",
       "dismiss": "Erledigt"
     }
+  },
+  "forecast": {
+    "scope": {
+      "month": "Dieser Monat",
+      "year": "Dieses Jahr"
+    },
+    "estimate": "Schätzung",
+    "table": "Einnahmen-Überschuss-Rechnung {period}",
+    "actual": "Ist bis heute",
+    "expected": "noch erwartet",
+    "total": "Gesamt",
+    "on": "ca. {date}",
+    "rows": {
+      "fixed": "Verträge (Fixkosten)",
+      "variable": "Variable Ausgaben",
+      "saving": "Sparrate ins Depot"
+    },
+    "income": "Einnahmen",
+    "expenses": "Ausgaben",
+    "surplus": "Überschuss",
+    "savingHint": "Die Sparrate ins Depot senkt den Kontostand, ist aber keine Ausgabe.",
+    "chart": "Kontostand",
+    "range": "Spanne",
+    "legend": {
+      "actual": "Ist",
+      "expected": "erwartet",
+      "lowest": "tiefster Stand"
+    },
+    "today": "Kontostand heute",
+    "expectedOn": "Erwartet am {date}",
+    "expectedSurplus": "Erwarteter Überschuss {period}",
+    "lowest": "Tiefster Stand am {date}:",
+    "limitWarning": "Der Kontostand fällt voraussichtlich am {date} unter deinen Grenzwert.",
+    "missing": {
+      "variable": "Für die variablen Ausgaben fehlt noch ein vollständiger Monat; sie sind nicht geschätzt.",
+      "income": "Es sind noch keine regelmäßigen Einnahmen bekannt.",
+      "fewMonths": "Die variablen Ausgaben beruhen erst auf {n} vollständigen Monaten."
+    },
+    "amount": {
+      "list": "Erwartete Beträge",
+      "add": "Erwarteter Betrag",
+      "empty": "Trage einmalige Beträge ein, z. B. Weihnachtsgeld oder eine Rückzahlung.",
+      "title": "Erwarteter Betrag",
+      "label": "Bezeichnung",
+      "direction": "Art",
+      "in": "Einnahme",
+      "out": "Ausgabe",
+      "amount": "Betrag",
+      "date": "Datum"
+    },
+    "limit": {
+      "title": "Grenzwert",
+      "label": "Warnen unter",
+      "hint": "Fällt der erwartete Kontostand darunter, erscheint ein Hinweis mit Datum."
+    },
+    "how": {
+      "title": "So wird gerechnet",
+      "income": "Erwartete Einnahmen: regelmäßige Eingänge, die in diesem Zeitraum noch fehlen, mit ihrem üblichen Tag, und deine erwarteten Beträge.",
+      "fixed": "Erwartete Fixkosten: aktive Verträge und Versicherungen, die noch nicht abgebucht wurden.",
+      "variable": "Variable Ausgaben: der übliche Betrag des Zeitraums (Ø der letzten 3 Monate) minus das schon Ausgegebene; die Spanne nimmt den günstigsten und den teuersten Monat der letzten 12.",
+      "balance": "Erwarteter Kontostand: heutiger Kontostand plus erwartete Einnahmen minus erwartete Ausgaben und Sparraten. Umbuchungen zwischen eigenen Konten heben sich auf."
+    }
   }
 }

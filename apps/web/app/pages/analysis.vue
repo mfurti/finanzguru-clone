@@ -12,6 +12,7 @@ const route = useRoute()
 const VIEWS = [
   ['overview', '/analysis'],
   ['flow', '/analysis/flow'],
+  ['forecast', '/analysis/forecast'],
   ['contracts', '/analysis/contracts'],
 ] as const
 
