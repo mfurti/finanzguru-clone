@@ -17,6 +17,11 @@ const PAGES = [
   '/analysis',
   '/analysis/forecast',
   '/analysis/contracts',
+  // 019: period mode, Geldfluss card and Prognose review (SC-005).
+  '/analysis?from=2026-10-01&to=2026-10-31',
+  '/analysis/flow?from=2026-10-01&to=2026-10-31',
+  '/analysis/counterparties?from=2026-10-01&to=2026-10-31',
+  '/analysis/forecast?from=2026-10-01',
   '/insurance',
   '/settings/sources',
   '/settings/categories',

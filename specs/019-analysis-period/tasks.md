@@ -48,7 +48,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T017 Layout guard and responsiveness: add Analyse pages with `?from&to` (Überblick, Geldfluss with card, Gegenparteien) and Prognose past/next to `e2e/pages.ts` / `e2e/layout-guard.spec.ts`; 360 px light and dark without sideways overflow (SC-005, Q12); any horizontally scrolling table keeps a sticky first column.
+- [X] T017 Layout guard and responsiveness: add Analyse pages with `?from&to` (Überblick, Geldfluss with card, Gegenparteien) and Prognose past/next to `e2e/pages.ts` / `e2e/layout-guard.spec.ts`; 360 px light and dark without sideways overflow (SC-005, Q12); any horizontally scrolling table keeps a sticky first column.
 - [ ] T018 Quickstart run and docs: run `pnpm lint; pnpm format:check; pnpm typecheck; pnpm test; pnpm test:e2e`, fill the status of Q1–Q12 in `specs/019-analysis-period/quickstart.md`, set spec status to Implemented, sync the issue checklist.
 
 ## Dependencies
