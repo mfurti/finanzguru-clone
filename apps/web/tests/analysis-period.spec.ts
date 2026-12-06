@@ -65,11 +65,12 @@ describe('Analyse period (019 T002)', () => {
     }
   })
 
-  it('switches between range and period exclusively', async () => {
+  it('a range removes the period; a period keeps the range for Geldfluss', async () => {
     await mountAt({ range: '6m' })
     await period.enter('month')
     await vi.waitFor(() => expect(query()).toMatchObject({ from: '2026-12-01', to: '2026-12-31' }))
-    expect(query().range).toBeUndefined()
+    // The range stays as the chart range of Geldfluss (019 R6).
+    expect(query().range).toBe('6m')
     expect(period.nextDisabled.value).toBe(true)
     await period.previous()
     await vi.waitFor(() => expect(query().from).toBe('2026-11-01'))

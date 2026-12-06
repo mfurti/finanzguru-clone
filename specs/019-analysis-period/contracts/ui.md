@@ -4,7 +4,7 @@
 
 | View | Parameters |
 |---|---|
-| `/analysis`, `/analysis/flow`, `/analysis/counterparties` | `accounts`, and either `range` or `from`+`to` |
+| `/analysis`, `/analysis/flow`, `/analysis/counterparties` | `accounts`, `range`, and in period mode `from`+`to` (they win over `range`; Geldfluss keeps `range` as its chart range) |
 | `/analysis/forecast` | `accounts`, `scope=month|year`, optional `from` (start of the shown period) |
 
 The section navigation keeps `accounts`, `range`, `from`, `to`.

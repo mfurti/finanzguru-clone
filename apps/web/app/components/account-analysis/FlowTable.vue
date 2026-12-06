@@ -1,8 +1,13 @@
 <script setup lang="ts">
-/** Months newest first with income, expenses, saved, saldo, savings rate and prior-year change (018 US2). */
+/**
+ * Months newest first with income, expenses, saved, saldo, savings rate and prior-year change
+ * (018 US2). A click selects a month; selected months are marked (019 US2).
+ */
 import type { FlowMonth } from '@finance/shared'
 
-const props = defineProps<{ months: FlowMonth[] }>()
+const props = withDefaults(defineProps<{ months: FlowMonth[]; selected?: string[] }>(), {
+  selected: () => [],
+})
 const emit = defineEmits<{ select: [month: FlowMonth] }>()
 const { t } = useI18n()
 const rows = computed(() => [...props.months].reverse())
@@ -37,10 +42,20 @@ const rows = computed(() => [...props.months].reverse())
             v-for="row in rows"
             :key="row.from"
             class="cursor-pointer border-b border-default last:border-0 hover:bg-(--app-card-hover)"
+            :class="selected.includes(row.from) ? 'bg-primary/10 font-medium' : ''"
+            :data-selected="selected.includes(row.from) || undefined"
+            :aria-selected="selected.includes(row.from)"
             :data-testid="`flow-row-${row.from}`"
             @click="emit('select', row)"
           >
-            <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 whitespace-nowrap">
+            <td
+              class="sticky left-0 z-10 py-2 pr-2 whitespace-nowrap"
+              :class="
+                selected.includes(row.from)
+                  ? 'bg-[color-mix(in_oklab,var(--ui-primary)_10%,var(--app-card))]'
+                  : 'bg-(--app-card)'
+              "
+            >
               {{ row.label }}
             </td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.incomeCents" colored /></td>

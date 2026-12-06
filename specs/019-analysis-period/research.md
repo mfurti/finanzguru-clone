@@ -2,7 +2,7 @@
 
 ## R1 – Where the selection lives
 
-- **Decision**: period mode is `?from=YYYY-MM-DD&to=YYYY-MM-DD` in the address of Überblick, Geldfluss and Gegenparteien (like Übersicht › Transaktionen, 017); `range` and `from`/`to` exclude each other – choosing a range removes `from`/`to`, choosing a period removes `range`. The granularity and label are derived with the shared `matchPeriod(from, to, startDay)`; no match → "Eigener Zeitraum". The section navigation keeps `accounts`, `range`, `from`, `to`.
+- **Decision**: period mode is `?from=YYYY-MM-DD&to=YYYY-MM-DD` in the address of Überblick, Geldfluss and Gegenparteien (like Übersicht › Transaktionen, 017); choosing a range removes `from`/`to`; choosing a period keeps `range` in the address, where it only sets the chart range of Geldfluss (R6) – Überblick and Gegenparteien ignore it while `from`/`to` are set. The granularity and label are derived with the shared `matchPeriod(from, to, startDay)`; no match → "Eigener Zeitraum". The section navigation keeps `accounts`, `range`, `from`, `to`.
 - **Rationale**: FR-008; drill-downs to Übersicht › Transaktionen use the same `from`/`to`; one source of truth.
 - **Alternatives**: `period=2026-11` (second format next to `from`/`to`).
 

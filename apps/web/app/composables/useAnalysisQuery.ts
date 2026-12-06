@@ -23,8 +23,9 @@ export interface AnalysisPeriod {
  * count: ids of depots left over from the Investments filter are dropped, and when none of
  * the selected ids is a bank account, all bank accounts are used.
  *
- * Period mode (019 R1): `?from=&to=` replace `range`; setting one removes the other. An
- * invalid, one-sided, reversed or future period is ignored, so the range applies.
+ * Period mode (019 R1): `?from=&to=` replace `range` for Überblick and Gegenparteien; the
+ * range stays in the address as the chart range of Geldfluss. Choosing a range removes the
+ * period. An invalid, one-sided, reversed or future period is ignored, so the range applies.
  */
 export function useAnalysisQuery() {
   const route = useRoute()
@@ -63,7 +64,6 @@ export function useAnalysisQuery() {
     delete query.from
     delete query.to
     if (value) {
-      delete query.range
       query.from = value.from
       query.to = value.to
     }
