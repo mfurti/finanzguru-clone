@@ -8,6 +8,8 @@ import {
 import {
   addMonthsClamped,
   type AnalysisForecast,
+  type AnalysisReview,
+  type AnalysisReviewQuery,
   type ContractRow,
   type ExpectedAmountDto,
   type ExpectedAmountInput,
@@ -16,6 +18,7 @@ import {
   type PeriodBounds,
   periodBounds,
   type PremiumInterval,
+  type ReviewMonth,
   shiftPeriod,
 } from '@finance/shared'
 import { asc, eq } from 'drizzle-orm'
@@ -221,6 +224,72 @@ export class ForecastService implements OnModuleInit {
       return this.compute(query, today, next, { balanceCents: base.expectedBalanceCents })
     }
     return this.compute(query, today, period ?? current, null)
+  }
+
+  /**
+   * Past period (019 R4): the actual result (the forecast with today = the period's last day,
+   * so everything is actual) next to the forecast "as of day 5" – computed exactly as on that
+   * day, with bookings and payment links up to that day. Contracts and expected amounts are
+   * read as stored now. A year compares month by month.
+   */
+  review(query: AnalysisReviewQuery, today = todayIso()): AnalysisReview {
+    const startDay = this.analysis.startDay()
+    const period = periodBounds(query.scope, query.from, startDay)
+    if (period.to >= today) throw new BadRequestException('Der Zeitraum ist noch nicht vorbei')
+    const ids = this.analysis.bankAccounts(query.accounts).map((acc) => acc.id)
+    const first = this.analysis.firstBookingDate(ids)
+    const monthQuery = { accounts: query.accounts, scope: 'month' as const }
+    const compare = (month: PeriodBounds) => {
+      const actual = this.forecast(monthQuery, month.to, month)
+      const asOfDate = addDays(month.from, 4)
+      // Without bookings from the month's start on there is nothing to forecast from.
+      const asOf =
+        first !== null && first <= month.from ? this.forecast(monthQuery, asOfDate, month) : null
+      const range = asOf?.rangeCents
+      const inRange = range
+        ? range.low <= actual.expectedBalanceCents && actual.expectedBalanceCents <= range.high
+        : null
+      return { actual, asOf, asOfDate: asOf ? asOfDate : null, inRange }
+    }
+    if (query.scope === 'month') {
+      const result = compare(period)
+      return {
+        scope: 'month',
+        from: period.from,
+        to: period.to,
+        label: period.label,
+        ...result,
+        reason: result.asOf ? null : 'no-data',
+        months: [],
+      }
+    }
+    const months: ReviewMonth[] = []
+    for (let bounds = periodBounds('month', period.from, startDay); bounds.from <= period.to;) {
+      const { actual, asOf, inRange } = compare(bounds)
+      months.push({
+        label: bounds.label,
+        from: bounds.from,
+        to: bounds.to,
+        expectedSurplusCents: asOf ? asOf.surplusCents.total : null,
+        actualSurplusCents: actual.surplusCents.total,
+        expectedBalanceCents: asOf ? asOf.expectedBalanceCents : null,
+        actualBalanceCents: actual.expectedBalanceCents,
+        inRange,
+      })
+      bounds = shiftPeriod('month', bounds.to, 1, startDay)
+    }
+    return {
+      scope: 'year',
+      from: period.from,
+      to: period.to,
+      label: period.label,
+      actual: this.forecast({ accounts: query.accounts, scope: 'year' }, period.to, period),
+      asOf: null,
+      asOfDate: null,
+      inRange: null,
+      reason: months.some((month) => month.expectedBalanceCents !== null) ? null : 'no-data',
+      months,
+    }
   }
 
   private compute(

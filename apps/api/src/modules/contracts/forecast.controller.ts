@@ -13,6 +13,8 @@ import {
 import { ApiTags } from '@nestjs/swagger'
 import {
   type AnalysisForecast,
+  type AnalysisReview,
+  analysisReviewQuery,
   type ExpectedAmountDto,
   expectedAmountInput,
   expectedAmountPatch,
@@ -22,6 +24,7 @@ import { createZodDto } from 'nestjs-zod'
 import { ForecastService } from './forecast.service'
 
 class ForecastQueryDto extends createZodDto(forecastQuery) {}
+class ReviewQueryDto extends createZodDto(analysisReviewQuery) {}
 class ExpectedAmountInputDto extends createZodDto(expectedAmountInput) {}
 class ExpectedAmountPatchDto extends createZodDto(expectedAmountPatch) {}
 
@@ -34,6 +37,12 @@ export class ForecastController {
   @Get('forecast')
   get(@Query() query: ForecastQueryDto): AnalysisForecast {
     return this.forecast.forecast(query)
+  }
+
+  /** Past month or year: actual next to the forecast "as of day 5" (019 R4). */
+  @Get('forecast/review')
+  review(@Query() query: ReviewQueryDto): AnalysisReview {
+    return this.forecast.review(query)
   }
 }
 
