@@ -340,6 +340,7 @@ export class ForecastService implements OnModuleInit {
     })
     return {
       scope: query.scope,
+      mode: 'current',
       from: period.from,
       to: period.to,
       label: period.label,

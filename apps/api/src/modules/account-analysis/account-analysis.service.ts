@@ -181,6 +181,7 @@ export class AccountAnalysisService {
       changeCents: history.length > 0 ? totalCents - history[0]!.totalCents : 0,
       ...kpis(rows, this.firstBookingDate(ids), totalCents),
       expectedMonthEndCents: this.monthEnd ? this.monthEnd(query.accounts, today) : null,
+      period: null,
       history: downsample(history),
     }
   }
