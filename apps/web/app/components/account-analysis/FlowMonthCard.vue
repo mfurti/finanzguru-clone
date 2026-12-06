@@ -63,7 +63,7 @@ const bookings = computed(() => ({
       <div>
         <dt class="text-muted">{{ t('accountAnalysis.flow.consumption') }}</dt>
         <dd class="font-semibold" data-testid="flow-month-consumption">
-          <Money :cents="-consumption" colored />
+          <Money :cents="consumption ? -consumption : 0" colored />
         </dd>
       </div>
       <div>

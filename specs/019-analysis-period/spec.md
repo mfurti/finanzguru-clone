@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 019 'Zeitraum wählen in Analyse' (owner wish 2026-12-05, after 018 went live in 0.18.0). In Analyse the owner can pick a specific period, not only the rolling ranges 6M/1J/3J/Max. Überblick and Gegenparteien: besides the ranges, the period switcher known from Übersicht › Transaktionen (017: Monat/Quartal/Jahr, arrows, 'Aktueller …', dropdown of five years) – the key figures, balance history and counterparties then cover only that period; the budget month start applies. Geldfluss: picking a month (in the chart, table or switcher) highlights it and shows its figures in a detail card; the chart keeps its range. Prognose: the month (or year) switcher also offers past months – shown as the actual result with what the forecast expected on day 5 of that month – and the next month as a forward forecast. The selection lives in the page address and is kept when switching views where it applies. Phone 360 px, light/dark, German. Not in scope: Verträge, Zinsen & Gebühren, other tabs, deployment."
 

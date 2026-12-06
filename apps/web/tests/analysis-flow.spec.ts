@@ -28,7 +28,10 @@ const month = (
 const flow: AnalysisFlow = {
   months: [
     month('2026-10-01', '2026-10-31', 'Oktober 2026', { consumptionChange: '0.064' }),
-    month('2026-11-01', '2026-11-30', 'November 2026', { isCurrent: true }),
+    month('2026-11-01', '2026-11-30', 'November 2026', {
+      isCurrent: true,
+      consumptionCents: 0,
+    }),
   ],
 }
 registerEndpoint('/api/accounts', () => [
@@ -47,6 +50,7 @@ describe('Analyse › Geldfluss (018 T009)', () => {
     const rows = wrapper.findAll('tbody tr')
     expect(rows[0]!.text()).toContain('November 2026')
     expect(rows[0]!.text()).toContain('–')
+    expect(rows[0]!.text()).not.toContain('-0,00')
     expect(rows[1]!.text()).toContain('Oktober 2026')
     expect(rows[1]!.text()).toContain('50,00')
     expect(rows[1]!.text()).toContain('+6,4')

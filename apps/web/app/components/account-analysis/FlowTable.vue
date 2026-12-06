@@ -59,7 +59,9 @@ const rows = computed(() => [...props.months].reverse())
               {{ row.label }}
             </td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.incomeCents" colored /></td>
-            <td class="py-2 pr-2 text-right"><Money :cents="-row.consumptionCents" colored /></td>
+            <td class="py-2 pr-2 text-right">
+              <Money :cents="row.consumptionCents ? -row.consumptionCents : 0" colored />
+            </td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.savedCents" /></td>
             <td class="py-2 pr-2 text-right"><Money :cents="row.saldoCents" signed colored /></td>
             <td class="py-2 pr-2 text-right"><Percent :value="row.savingsRate" /></td>
