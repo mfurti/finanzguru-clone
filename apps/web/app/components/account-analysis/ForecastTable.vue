@@ -2,10 +2,16 @@
 /**
  * Einnahmen-Überschuss-Rechnung of the Prognose (018 US4, FR-015): actual to date, still
  * expected and total per row, then income, expenses and surplus; savings below the surplus.
+ * A projection of the next period (019 US3) has no actual column.
  */
 import { type AnalysisForecast, formatDate } from '@finance/shared'
 
-const props = defineProps<{ data: AnalysisForecast }>()
+const props = withDefaults(defineProps<{ data: AnalysisForecast; projection?: boolean }>(), {
+  projection: false,
+})
+const columns = computed(() =>
+  props.projection ? (['expected', 'total'] as const) : (['actual', 'expected', 'total'] as const),
+)
 const { t } = useI18n()
 
 type Row = AnalysisForecast['rows'][number]
@@ -31,7 +37,9 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
         <thead class="text-left text-muted">
           <tr class="border-b border-default">
             <th class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2 font-medium" />
-            <th class="py-2 pr-2 text-right font-medium">{{ t('forecast.actual') }}</th>
+            <th v-if="!projection" class="py-2 pr-2 text-right font-medium">
+              {{ t('forecast.actual') }}
+            </th>
             <th class="py-2 pr-2 text-right font-medium">{{ t('forecast.expected') }}</th>
             <th class="py-2 text-right font-medium">{{ t('forecast.total') }}</th>
           </tr>
@@ -53,7 +61,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
                   {{ t('forecast.on', { date: formatDate(row.expectedDate) }) }}
                 </span>
               </td>
-              <td class="py-2 pr-2 text-right">
+              <td v-if="!projection" class="py-2 pr-2 text-right">
                 <Money v-if="row.actualCents" :cents="neg(-sign(row) * row.actualCents)" colored />
                 <span v-else class="text-muted">–</span>
               </td>
@@ -67,7 +75,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
               <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
                 {{ group === income ? t('forecast.income') : t('forecast.expenses') }}
               </td>
-              <template v-for="key in ['actual', 'expected', 'total'] as const" :key="key">
+              <template v-for="key in columns" :key="key">
                 <td class="py-2 pr-2 text-right last:pr-0">
                   <Money
                     :cents="group === income ? data.incomeCents[key] : neg(data.expenseCents[key])"
@@ -81,7 +89,7 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
             <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
               {{ t('forecast.surplus') }}
             </td>
-            <template v-for="key in ['actual', 'expected', 'total'] as const" :key="key">
+            <template v-for="key in columns" :key="key">
               <td class="py-2 pr-2 text-right last:pr-0">
                 <Money :cents="data.surplusCents[key]" signed colored />
               </td>
@@ -91,7 +99,9 @@ const saving = computed(() => props.data.rows.filter((row) => row.kind === 'savi
             <td class="sticky left-0 z-10 bg-(--app-card) py-2 pr-2">
               {{ t('forecast.rows.saving') }}
             </td>
-            <td class="py-2 pr-2 text-right"><Money :cents="neg(row.actualCents)" /></td>
+            <td v-if="!projection" class="py-2 pr-2 text-right">
+              <Money :cents="neg(row.actualCents)" />
+            </td>
             <td class="py-2 pr-2 text-right"><Money :cents="neg(row.expectedCents)" /></td>
             <td class="py-2 text-right"><Money :cents="neg(row.totalCents)" /></td>
           </tr>

@@ -1379,6 +1379,8 @@
       "year": "Dieses Jahr"
     },
     "estimate": "Schätzung",
+    "next": "Vorausschau",
+    "startOn": "Erwarteter Stand am {date}",
     "table": "Einnahmen-Überschuss-Rechnung {period}",
     "actual": "Ist bis heute",
     "expected": "noch erwartet",

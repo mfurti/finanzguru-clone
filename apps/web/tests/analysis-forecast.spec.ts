@@ -1,12 +1,13 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type AnalysisForecast, DEFAULT_OWNER_SETTINGS } from '@finance/shared'
 import ForecastPage from '~/pages/analysis/forecast.vue'
 import ForecastTable from '~/components/account-analysis/ForecastTable.vue'
 
 const forecast: AnalysisForecast = {
   scope: 'month',
+  mode: 'current',
   from: '2026-12-01',
   to: '2026-12-31',
   label: 'Dezember 2026',
@@ -82,7 +83,13 @@ const forecast: AnalysisForecast = {
   missing: [],
 }
 registerEndpoint('/api/accounts', () => [])
-registerEndpoint('/api/account-analysis/forecast', () => forecast)
+let forecastQuery: Record<string, string> = {}
+registerEndpoint('/api/account-analysis/forecast', (event) => {
+  forecastQuery = Object.fromEntries(new URL(event.node.req.url!, 'http://x').searchParams)
+  return forecastQuery.from
+    ? { ...forecast, mode: 'next', from: '2027-01-01', to: '2027-01-31', label: 'Januar 2027' }
+    : forecast
+})
 registerEndpoint('/api/expected-amounts', () => [
   {
     id: 'e1',
@@ -135,5 +142,49 @@ describe('Analyse › Prognose (018 T020)', () => {
     )
     expect(wrapper.find('[data-testid="expected-row-e1"]').text()).toContain('Weihnachtsgeld')
     expect(wrapper.text()).toContain('Schätzung')
+  })
+
+  describe('period switcher (019 T014)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-06T10:00:00Z'))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('steps back and forward to the next month only', async () => {
+      const wrapper = await mountSuspended(ForecastPage, { route: '/analysis/forecast' })
+      await flushPromises()
+      const label = () => wrapper.find('[data-testid="forecast-period-label"]').text()
+      await vi.waitFor(() => expect(label()).toBe('Dezember 2026'))
+      expect(wrapper.find('[data-testid="forecast-period-granularity"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="forecast-next"]').exists()).toBe(false)
+      await wrapper.find('[data-testid="forecast-period-next"]').trigger('click')
+      await vi.waitFor(() => expect(useRoute().query.from).toBe('2027-01-01'))
+      await vi.waitFor(() => expect(forecastQuery.from).toBe('2027-01-01'))
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="forecast-next"]').exists()).toBe(true),
+      )
+      expect(label()).toBe('Januar 2027')
+      expect(
+        wrapper.find('[data-testid="forecast-period-next"]').attributes('disabled'),
+      ).toBeDefined()
+      expect(wrapper.find('[data-testid="forecast-table"]').text()).not.toContain('Ist bis heute')
+      expect(wrapper.find('[data-testid="forecast-today"]').text()).toContain('Erwarteter Stand')
+      await wrapper.find('[data-testid="forecast-period-current"]').trigger('click')
+      await vi.waitFor(() => expect(useRoute().query.from).toBeUndefined())
+      await wrapper.find('[data-testid="forecast-period-prev"]').trigger('click')
+      await vi.waitFor(() => expect(useRoute().query.from).toBe('2026-11-01'))
+      expect(label()).toBe('November 2026')
+    })
+
+    it('shows a year and ignores a period beyond the next one', async () => {
+      const wrapper = await mountSuspended(ForecastPage, {
+        route: { path: '/analysis/forecast', query: { scope: 'year', from: '2029-01-01' } },
+      })
+      await flushPromises()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="forecast-period-label"]').text()).toBe('2026'),
+      )
+    })
   })
 })

@@ -3,31 +3,37 @@
  * Analyse › Prognose (018 US4): income-surplus statement with actual and expected parts,
  * expected balance at the end of the month or year with its range and lowest point, the
  * owner's one-off expected amounts and an optional lower limit. Labelled as an estimate.
+ * The period bar (019 US3) steps back to past periods and forward to the next one, shown as a
+ * projection from the expected end of the current period.
  */
 import { type AnalysisForecast, type ExpectedAmountDto, formatDate } from '@finance/shared'
 
 const { t } = useI18n()
 useHead({ title: t('accountAnalysis.views.forecast') })
-const route = useRoute()
-const router = useRouter()
 const { accountsParam } = useAnalysisQuery()
 const { settings, update } = useSettings()
-
-const scope = computed<'month' | 'year'>({
-  get: () => (route.query.scope === 'year' ? 'year' : 'month'),
-  set: (value) => {
-    const query = { ...route.query }
-    if (value === 'month') delete query.scope
-    else query.scope = value
-    void router.replace({ query })
-  },
-})
+const period = useForecastPeriod()
+const { scope, shown, mode } = period
+const choices = computed(() =>
+  period.choices.value.map((choice) => ({ key: choice.from, label: choice.label })),
+)
+const date = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`
+const periodRange = computed(() =>
+  t('periodPicker.range', {
+    from: `${shown.value.from.slice(8, 10)}.${shown.value.from.slice(5, 7)}.`,
+    to: date(shown.value.to),
+  }),
+)
 const scopeItems = computed(() => [
   { value: 'month', label: t('forecast.scope.month') },
   { value: 'year', label: t('forecast.scope.year') },
 ])
 const { data, refresh } = await useApi<AnalysisForecast>('/api/account-analysis/forecast', {
-  query: computed(() => ({ accounts: accountsParam.value, scope: scope.value })),
+  query: computed(() => ({
+    accounts: accountsParam.value,
+    scope: scope.value,
+    ...(mode.value === 'next' ? { from: shown.value.from } : {}),
+  })),
 })
 const { data: amounts, refresh: refreshAmounts } = await useApi<ExpectedAmountDto[]>(
   '/api/expected-amounts',
@@ -79,9 +85,39 @@ async function saveLimit(): Promise<void> {
         size="sm"
         data-testid="forecast-scope"
       />
-      <UBadge color="neutral" variant="soft" :label="t('forecast.estimate')" icon="i-lucide-info" />
+      <div class="flex items-center gap-2">
+        <UBadge
+          v-if="mode === 'next'"
+          color="primary"
+          variant="soft"
+          :label="t('forecast.next')"
+          icon="i-lucide-telescope"
+          data-testid="forecast-next"
+        />
+        <UBadge
+          color="neutral"
+          variant="soft"
+          :label="t('forecast.estimate')"
+          icon="i-lucide-info"
+        />
+      </div>
     </div>
-    <template v-if="data">
+    <PeriodBar
+      test-id-prefix="forecast-period"
+      hide-granularity
+      :label="shown.label"
+      :range="periodRange"
+      :choices="choices"
+      :selected-key="shown.from"
+      :next-disabled="period.nextDisabled.value"
+      :current-disabled="mode === 'current'"
+      :current-label="scope === 'year' ? t('periodPicker.currentYear') : t('periodPicker.current')"
+      @prev="period.previous()"
+      @next="period.forward()"
+      @current="period.toCurrent()"
+      @pick="period.pick"
+    />
+    <template v-if="data && mode !== 'past'">
       <UAlert
         v-if="data.belowLimit"
         color="error"
@@ -110,7 +146,13 @@ async function saveLimit(): Promise<void> {
       />
       <div class="grid gap-3 sm:grid-cols-3">
         <UCard data-testid="forecast-today">
-          <p class="text-sm text-muted">{{ t('forecast.today') }}</p>
+          <p class="text-sm text-muted">
+            {{
+              mode === 'next'
+                ? t('forecast.startOn', { date: formatDate(data.today) })
+                : t('forecast.today')
+            }}
+          </p>
           <p class="text-xl font-bold"><Money :cents="data.balanceTodayCents" /></p>
         </UCard>
         <UCard data-testid="forecast-balance">
@@ -135,7 +177,7 @@ async function saveLimit(): Promise<void> {
         </UCard>
       </div>
       <div class="grid gap-4">
-        <ForecastTable :data="data" />
+        <ForecastTable :data="data" :projection="mode === 'next'" />
         <ForecastChart :data="data" />
       </div>
     </template>
