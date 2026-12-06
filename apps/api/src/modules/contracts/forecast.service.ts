@@ -1,4 +1,10 @@
-import { Inject, Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common'
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  type OnModuleInit,
+} from '@nestjs/common'
 import {
   addMonthsClamped,
   type AnalysisForecast,
@@ -7,8 +13,10 @@ import {
   type ExpectedAmountInput,
   type ForecastQuery,
   INTERVAL_MONTHS,
+  type PeriodBounds,
   periodBounds,
   type PremiumInterval,
+  shiftPeriod,
 } from '@finance/shared'
 import { asc, eq } from 'drizzle-orm'
 import { DB } from '../../database/database.constants'
@@ -139,17 +147,20 @@ export class ForecastService implements OnModuleInit {
 
   /**
    * Expected dates of a rhythm whose next date is `next`: an overdue one (up to 10 days)
-   * counts tomorrow, the following ones on their dates up to `to`.
+   * counts tomorrow, the following ones on their dates up to `to`. A projection of the next
+   * period (019 R5) has no overdue rule: a late payment belongs to the current period.
    */
   private upcoming(
     next: string | null,
     interval: PremiumInterval,
     today: string,
     to: string,
+    lateCounts = true,
   ): string[] {
     if (!next) return []
     const tomorrow = addDays(today, 1)
-    const overdue = next <= today && next >= addDays(today, -OVERDUE_DAYS) ? [tomorrow] : []
+    const overdue =
+      lateCounts && next <= today && next >= addDays(today, -OVERDUE_DAYS) ? [tomorrow] : []
     return [...overdue, ...this.occurrences(next, interval, today, to)]
   }
 
@@ -194,12 +205,37 @@ export class ForecastService implements OnModuleInit {
     return { ...base, key: 'variable', label: 'variable', kind: 'variable' }
   }
 
-  forecast(query: ForecastQuery, today = todayIso()): AnalysisForecast {
+  /**
+   * Prognose of the period containing `today` (018 US4), or – with `from` – of the next
+   * period as a projection (019 R5). `period` forces the period while `today` is a past date
+   * ("as of", 019 R4); bookings and payment links are then read only up to `today`.
+   */
+  forecast(query: ForecastQuery, today = todayIso(), period?: PeriodBounds): AnalysisForecast {
+    const startDay = this.analysis.startDay()
+    const current = periodBounds(query.scope, today, startDay)
+    if (!period && query.from && query.from !== current.from) {
+      const next = shiftPeriod(query.scope, today, 1, startDay)
+      if (query.from !== next.from)
+        throw new BadRequestException('Nur der aktuelle oder der nächste Zeitraum')
+      const base = this.compute(query, today, current, null)
+      return this.compute(query, today, next, { balanceCents: base.expectedBalanceCents })
+    }
+    return this.compute(query, today, period ?? current, null)
+  }
+
+  private compute(
+    query: ForecastQuery,
+    today: string,
+    period: PeriodBounds,
+    projection: { balanceCents: number } | null,
+  ): AnalysisForecast {
     const startDay = this.analysis.startDay()
     const accounts = this.analysis.bankAccounts(query.accounts)
     const ids = accounts.map((acc) => acc.id)
     const month = periodBounds('month', today, startDay)
-    const period = query.scope === 'year' ? periodBounds('year', today, startDay) : month
+    /** The day the forecast starts from: today, or the last day before the projected period. */
+    const start = projection ? addDays(period.from, -1) : today
+    const late = !projection
     /** Average from the last 3 complete months, range from the last 12 (018 R7). */
     const basis = lastPeriods('month', addDays(month.from, -1), 12, startDay)
     const categories = this.analysis.categories()
@@ -227,9 +263,13 @@ export class ForecastService implements OnModuleInit {
       item: this.classify(tx, categories, linked, insurance),
     }))
 
-    const actual = classified
-      .filter(({ tx, item }) => item && tx.bookingDate >= period.from && tx.bookingDate <= today)
-      .map(({ item }) => item!)
+    const actual = projection
+      ? []
+      : classified
+          .filter(
+            ({ tx, item }) => item && tx.bookingDate >= period.from && tx.bookingDate <= today,
+          )
+          .map(({ item }) => item!)
 
     // Variable spending per day of the last 3 complete months (with bookings).
     const first = bookings.reduce<string | null>(
@@ -263,7 +303,7 @@ export class ForecastService implements OnModuleInit {
     }
     const scoped = (row: ContractRow) => !row.accountId || ids.includes(row.accountId)
     for (const row of rows.filter(scoped)) {
-      const dates = this.upcoming(row.nextPaymentDate, row.interval, today, period.to)
+      const dates = this.upcoming(row.nextPaymentDate, row.interval, start, period.to, late)
       if (row.direction === 'in')
         push(`contract:${row.id}`, row.name, 'income', dates, row.amountCents)
       else push('fixed', 'fixed', 'fixed', dates, row.amountCents)
@@ -285,7 +325,7 @@ export class ForecastService implements OnModuleInit {
         `income:${series.normalized}`,
         series.counterparty,
         'income',
-        this.upcoming(next, series.interval, today, period.to),
+        this.upcoming(next, series.interval, start, period.to, late),
         series.amountCents,
       )
     }
@@ -297,14 +337,15 @@ export class ForecastService implements OnModuleInit {
         'saving',
         'saving',
         'saving',
-        this.upcoming(next, series.interval, today, period.to),
+        this.upcoming(next, series.interval, start, period.to, late),
         series.amountCents,
       )
     }
     for (const amount of this.activeAmounts(today)) {
       if (amount.accountId && !ids.includes(amount.accountId)) continue
-      if (amount.date > period.to || amount.date < addDays(period.from, -7)) continue
-      const date = amount.date > today ? amount.date : addDays(today, 1)
+      if (amount.date > period.to) continue
+      if (amount.date < (projection ? period.from : addDays(period.from, -7))) continue
+      const date = amount.date > start ? amount.date : addDays(start, 1)
       push(
         `expected:${amount.id}`,
         amount.label,
@@ -314,9 +355,9 @@ export class ForecastService implements OnModuleInit {
       )
     }
 
-    // Actual balance course of the period.
+    // Actual balance course of the period (none for a projection).
     const totals = new Map<string, number>()
-    for (const acc of accounts) {
+    for (const acc of projection ? [] : accounts) {
       for (const point of this.overview.dailyTotals([{ id: acc.id, type: acc.type }], {
         from: period.from,
         to: today,
@@ -325,10 +366,12 @@ export class ForecastService implements OnModuleInit {
     }
     const actualCourse = [...totals].map(([date, balanceCents]) => ({ date, balanceCents }))
     const balanceToday =
-      actualCourse.at(-1)?.balanceCents ?? accounts.reduce((sum, acc) => sum + acc.balanceCents, 0)
+      projection?.balanceCents ??
+      actualCourse.at(-1)?.balanceCents ??
+      accounts.reduce((sum, acc) => sum + acc.balanceCents, 0)
 
     const result = forecastPeriod({
-      today,
+      today: start,
       from: period.from,
       to: period.to,
       balanceTodayCents: balanceToday,
@@ -340,11 +383,11 @@ export class ForecastService implements OnModuleInit {
     })
     return {
       scope: query.scope,
-      mode: 'current',
+      mode: projection ? 'next' : 'current',
       from: period.from,
       to: period.to,
       label: period.label,
-      today,
+      today: start,
       ...result,
     }
   }

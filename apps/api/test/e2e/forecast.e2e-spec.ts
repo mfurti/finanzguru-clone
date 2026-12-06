@@ -134,4 +134,99 @@ describe('forecast and expected amounts (018 T019)', () => {
     }
     expect(hits).toBeGreaterThanOrEqual(4)
   })
+
+  describe('next period projection (019 T012)', () => {
+    const next = (from: string) => {
+      const date = new Date(`${from}T00:00:00Z`)
+      date.setUTCDate(date.getUTCDate() + 1)
+      return date.toISOString().slice(0, 10)
+    }
+
+    it('starts at the expected end of this period and has no actual parts', async () => {
+      const current = (await call('GET', '/api/account-analysis/forecast')).json<AnalysisForecast>()
+      expect(current.mode).toBe('current')
+      const response = await call('GET', `/api/account-analysis/forecast?from=${next(current.to)}`)
+      expect(response.statusCode).toBe(200)
+      const body = response.json<AnalysisForecast>()
+      expect(body.mode).toBe('next')
+      expect(body.from).toBe(next(current.to))
+      expect(body.today).toBe(current.to)
+      expect(body.balanceTodayCents).toBe(current.expectedBalanceCents)
+      expect(body.rows.every((row) => row.actualCents === 0)).toBe(true)
+      expect(body.course.filter((point) => point.actual)).toHaveLength(1)
+      expect(body.rows.find((row) => row.key === 'variable')!.expectedCents).toBeGreaterThan(0)
+    })
+
+    it('counts a payment due on the last day of this period only once', async () => {
+      const current = (await call('GET', '/api/account-analysis/forecast')).json<AnalysisForecast>()
+      const nextFrom = next(current.to)
+      const fixed = (body: AnalysisForecast) =>
+        body.rows
+          .filter((row) => row.kind === 'fixed')
+          .reduce((sum, row) => sum + row.expectedCents, 0)
+      const before = {
+        current: fixed(current),
+        next: fixed(
+          (
+            await call('GET', `/api/account-analysis/forecast?from=${nextFrom}`)
+          ).json<AnalysisForecast>(),
+        ),
+      }
+      const contract = (
+        await call('POST', '/api/contracts', {
+          name: 'Test Monatsende',
+          counterparty: 'Test Monatsende GmbH',
+          area: 'other',
+          amountCents: 1234,
+          interval: 'monthly',
+          startDate: current.to,
+        })
+      ).json<{ id: string }>()
+      const amount = (
+        await call('POST', '/api/expected-amounts', {
+          label: 'Test Rechnung',
+          amountCents: 5000,
+          direction: 'out',
+          date: current.to,
+        })
+      ).json<ExpectedAmountDto>()
+      try {
+        const after = {
+          current: fixed(
+            (await call('GET', '/api/account-analysis/forecast')).json<AnalysisForecast>(),
+          ),
+          next: fixed(
+            (
+              await call('GET', `/api/account-analysis/forecast?from=${nextFrom}`)
+            ).json<AnalysisForecast>(),
+          ),
+        }
+        // This period: contract and invoice on its last day.
+        expect(after.current - before.current).toBe(1234 + 5000)
+        // Next period: only the contract's next monthly payment, the invoice not again.
+        expect(after.next - before.next).toBe(1234)
+      } finally {
+        await call('DELETE', `/api/contracts/${contract.id}`)
+        await call('DELETE', `/api/expected-amounts/${amount.id}`)
+      }
+    })
+
+    it('rejects a period two steps ahead or in the past', async () => {
+      const current = (await call('GET', '/api/account-analysis/forecast')).json<AnalysisForecast>()
+      const afterNext = (
+        await call('GET', `/api/account-analysis/forecast?from=${next(current.to)}`)
+      ).json<AnalysisForecast>()
+      expect(
+        (await call('GET', `/api/account-analysis/forecast?from=${next(afterNext.to)}`)).statusCode,
+      ).toBe(400)
+      expect((await call('GET', '/api/account-analysis/forecast?from=2020-01-01')).statusCode).toBe(
+        400,
+      )
+      expect(
+        (
+          await call('GET', `/api/account-analysis/forecast?from=${current.from}`)
+        ).json<AnalysisForecast>().mode,
+      ).toBe('current')
+    })
+  })
 })
