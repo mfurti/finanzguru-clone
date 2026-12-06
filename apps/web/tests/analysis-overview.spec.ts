@@ -21,6 +21,7 @@ const overview: AnalysisOverview = {
   savingsRate: '0.087593',
   reserveMonths: '7.7',
   expectedMonthEndCents: null,
+  period: null,
   history: [
     { date: '2026-12-01', totalCents: 800000, byAccount: { g1: 300000, s1: 500000 } },
     { date: '2026-12-02', totalCents: 825015, byAccount: { g1: 303015, s1: 522000 } },
@@ -82,5 +83,50 @@ describe('Analyse › Überblick (018 T006)', () => {
       expect(wrapper.find('[data-testid="analysis-empty"]').exists()).toBe(true),
     )
     expect(wrapper.find('[data-testid="analysis-kpis"]').exists()).toBe(false)
+  })
+
+  describe('period mode (019 T006)', () => {
+    const month: AnalysisOverview = {
+      ...overview,
+      period: {
+        from: '2026-11-01',
+        to: '2026-11-30',
+        incomeCents: 250000,
+        consumptionCents: 180050,
+        savedCents: 30000,
+        saldoCents: 39950,
+        savingsRate: '0.2798',
+        months: 1,
+        avgIncomeCents: 250000,
+        avgConsumptionCents: 180050,
+      },
+      history: [
+        { date: '2026-11-01', totalCents: 800000, byAccount: { g1: 300000, s1: 500000 } },
+        { date: '2026-11-30', totalCents: 825015, byAccount: { g1: 303015, s1: 522000 } },
+      ],
+    }
+
+    it('shows the sums of a month without averages and month end', async () => {
+      const wrapper = await mountSuspended(AnalysisKpis, { props: { data: month }, global })
+      const text = (id: string) => wrapper.find(`[data-testid="${id}"]`).text()
+      expect(text('kpi-total')).toContain('30.11.2026')
+      expect(text('kpi-income')).toContain('2.500,00')
+      expect(text('kpi-income')).not.toContain('Ø')
+      expect(text('kpi-consumption')).toContain('1.800,50')
+      expect(text('kpi-saved')).toContain('300,00')
+      expect(text('kpi-savings-rate')).toContain('27,98')
+      expect(wrapper.find('[data-testid="kpi-avg-income"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="kpi-month-end"]').exists()).toBe(false)
+    })
+
+    it('adds the averages for a quarter', async () => {
+      const quarter: AnalysisOverview = {
+        ...month,
+        period: { ...month.period!, months: 3, avgIncomeCents: 83333, avgConsumptionCents: 60017 },
+      }
+      const wrapper = await mountSuspended(AnalysisKpis, { props: { data: quarter }, global })
+      expect(wrapper.find('[data-testid="kpi-avg-income"]').text()).toContain('833,33')
+      expect(wrapper.find('[data-testid="kpi-avg-consumption"]').text()).toContain('600,17')
+    })
   })
 })

@@ -1234,7 +1234,9 @@
       "max": "Max"
     },
     "period": {
-      "mode": "Zeitraum"
+      "mode": "Zeitraum",
+      "emptyTitle": "Keine Buchungen in diesem Zeitraum",
+      "emptyDescription": "Für den gewählten Zeitraum liegen noch keine Buchungen der ausgewählten Konten vor."
     },
     "empty": {
       "title": "Noch keine Bankkonten",
@@ -1243,6 +1245,10 @@
     },
     "kpi": {
       "total": "Kontostand gesamt",
+      "totalAt": "Kontostand am {date}",
+      "periodIncome": "Einnahmen",
+      "periodConsumption": "Ausgaben",
+      "saved": "Gespart",
       "change": "Veränderung im Zeitraum",
       "income": "Ø Einnahmen / Monat",
       "consumption": "Ø Ausgaben / Monat",

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Analyse › Überblick (018 US1): key figures, balance history and split by account. */
+/**
+ * Analyse › Überblick (018 US1): key figures, balance history and split by account – for the
+ * range or a selected period (019 US1).
+ */
 import type { AnalysisOverview } from '@finance/shared'
 
 const { t } = useI18n()
@@ -24,7 +27,14 @@ const { data } = await useApi<AnalysisOverview>('/api/account-analysis/overview'
     />
     <template v-else>
       <AnalysisToolbar />
-      <template v-if="data">
+      <EmptyState
+        v-if="data?.period && data.history.length === 0"
+        icon="i-lucide-calendar-x"
+        :title="t('accountAnalysis.period.emptyTitle')"
+        :description="t('accountAnalysis.period.emptyDescription')"
+        data-testid="analysis-period-empty"
+      />
+      <template v-else-if="data">
         <AnalysisKpis :data="data" />
         <div class="grid gap-4 lg:grid-cols-3">
           <AccountBalanceChart :data="data" class="lg:col-span-2" />
