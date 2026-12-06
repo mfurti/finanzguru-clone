@@ -32,7 +32,7 @@
 
 - [X] T009 [US2] API flow widening (R3): `flow` accepts `from`; when the month containing `from` lies before the range start, the months start there; otherwise the range applies; e2e in `apps/api/test/e2e/account-analysis-flow.e2e-spec.ts` (range 6m + `from` 10 months back → months include it; `from` inside the range → unchanged).
 - [X] T010 [US2] Geldfluss month detail (R6): `apps/web/app/pages/analysis/flow.vue` uses the toolbar period mode; new `apps/web/app/components/account-analysis/FlowMonthCard.vue` (`flow-month-card`: income, consumption, saved, saldo, savings rate, change against the same month a year earlier or "–", link `flow-month-bookings` to `/transactions?from&to&accounts`; quarter/year: the sums of the period); `FlowChart.vue` highlights the selected month(s) and a bar click selects a month instead of navigating; `FlowTable.vue` marks `flow-row-<from>` with `data-selected` and a row click selects; German keys; component tests in `apps/web/tests/analysis-flow.spec.ts` (bar click, row click, card values, link address).
-- [ ] T011 [US2] Playwright `e2e/us019-flow.spec.ts`: Q7 (bar then row selects, card figures equal the row, prior-year change, "Buchungen ansehen" opens transactions), Q8 (month older than the range widens the chart), US2 scenario 4 (switch to Überblick and back keeps the month).
+- [X] T011 [US2] Playwright `e2e/us019-flow.spec.ts`: Q7 (bar then row selects, card figures equal the row, prior-year change, "Buchungen ansehen" opens transactions), Q8 (month older than the range widens the chart), US2 scenario 4 (switch to Überblick and back keeps the month).
 
 ## Phase 4: User Story 3 – Prognose for past and next months (P2)
 
