@@ -4,6 +4,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import AnalysisSection from '~/pages/analysis.vue'
+import AnalysisToolbar from '~/components/account-analysis/AnalysisToolbar.vue'
 import { useAnalysisPeriod } from '~/composables/useAnalysisPeriod'
 import { useAnalysisQuery } from '~/composables/useAnalysisQuery'
 
@@ -99,5 +100,37 @@ describe('Analyse period (019 T002)', () => {
         'from=',
       )
     }
+  })
+
+  it('toolbar: Zeitraum enters the current month, arrows step, a range leaves (T005)', async () => {
+    useState('session').value = { displayName: 'Test' }
+    useState('start-page-applied').value = true
+    useState('owner-settings').value = { ...DEFAULT_OWNER_SETTINGS, budgetMonthStart: 1 }
+    const wrapper = await mountSuspended(AnalysisToolbar, {
+      route: { path: '/analysis', query: { range: '3y' } },
+    })
+    expect(wrapper.find('[data-testid="analysis-period"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="analysis-period-mode"]').trigger('click')
+    await vi.waitFor(() => expect(query().from).toBe('2026-12-01'))
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-testid="analysis-period-label"]').text()).toBe('Dezember 2026'),
+    )
+    expect(wrapper.find('[data-testid="analysis-period-range"]').text()).toContain('31.12.2026')
+    expect(
+      wrapper.find('[data-testid="analysis-period-next"]').attributes('disabled'),
+    ).toBeDefined()
+    expect(wrapper.find('[data-testid="analysis-range-3y"]').attributes('aria-selected')).toBe(
+      'false',
+    )
+    await wrapper.find('[data-testid="analysis-period-prev"]').trigger('click')
+    await vi.waitFor(() => expect(query()).toMatchObject({ from: '2026-11-01', to: '2026-11-30' }))
+    await wrapper.find('[data-testid="analysis-period-current"]').trigger('click')
+    await vi.waitFor(() => expect(query().from).toBe('2026-12-01'))
+    await wrapper.find('[data-testid="analysis-range-6m"]').trigger('click')
+    await vi.waitFor(() => expect(query().range).toBe('6m'))
+    expect(query().from).toBeUndefined()
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-testid="analysis-period"]').exists()).toBe(false),
+    )
   })
 })

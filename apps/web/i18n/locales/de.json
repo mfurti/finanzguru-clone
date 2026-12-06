@@ -1233,6 +1233,9 @@
       "3y": "3J",
       "max": "Max"
     },
+    "period": {
+      "mode": "Zeitraum"
+    },
     "empty": {
       "title": "Noch keine Bankkonten",
       "description": "Die Analyse wertet Girokonto, Tagesgeld, Kreditkarte und Bargeld aus. Lege ein Konto an oder verbinde deine Bank.",
