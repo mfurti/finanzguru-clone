@@ -18,6 +18,8 @@ const props = withDefaults(
     currentLabel: string
     /** Prefix of the test ids (`period` for the budget, `booking-period` for transactions). */
     testIdPrefix?: string
+    /** Hides Monat/Quartal/Jahr when the parent chooses the granularity elsewhere (019). */
+    hideGranularity?: boolean
   }>(),
   {
     selectedKey: null,
@@ -25,6 +27,7 @@ const props = withDefaults(
     nextDisabled: false,
     currentDisabled: false,
     testIdPrefix: 'period',
+    hideGranularity: false,
   },
 )
 const emit = defineEmits<{
@@ -33,7 +36,7 @@ const emit = defineEmits<{
   current: []
   pick: [key: string]
 }>()
-const granularity = defineModel<Granularity>('granularity', { required: true })
+const granularity = defineModel<Granularity>('granularity', { default: 'month' })
 const { t } = useI18n()
 const items = computed(() => [
   { label: t('budget.month'), value: 'month' },
@@ -113,6 +116,7 @@ function pick(key: string): void {
         @click="emit('current')"
       />
       <UTabs
+        v-if="!hideGranularity"
         v-model="granularity"
         :items="items"
         :content="false"

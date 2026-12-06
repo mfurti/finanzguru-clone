@@ -14,6 +14,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { runMigrations } from '../database/migrate'
 import { openDatabase } from '../database/open-database'
 import { seedPerf } from '../database/perf-seed'
+import { shiftPeriod, todayIso } from '../domain/period'
 
 const OVERVIEW_CALLS = [
   '/api/dashboard/layout',
@@ -163,11 +164,17 @@ async function main(): Promise<void> {
   console.log(`search p95 max: ${worstSearch} ms (target < 300)`)
 
   // 018: every Analyse and contract endpoint, p95 over 20 runs (target < 500 ms each).
+  const lastMonth = shiftPeriod('month', todayIso(), -1)
+  const nextMonthFrom = shiftPeriod('month', todayIso(), 1).from
   const ANALYSIS_CALLS = [
     '/api/account-analysis/overview?range=max',
     '/api/account-analysis/flow?range=max',
     '/api/account-analysis/forecast',
     '/api/account-analysis/forecast?scope=year',
+    // 019: a period, the next month and the review of a past month.
+    `/api/account-analysis/overview?from=${lastMonth.from}&to=${lastMonth.to}`,
+    `/api/account-analysis/forecast?from=${nextMonthFrom}`,
+    `/api/account-analysis/forecast/review?scope=month&from=${lastMonth.from}`,
     '/api/account-analysis/counterparties?range=max',
     '/api/account-analysis/interest',
     '/api/contracts',
@@ -182,6 +189,11 @@ async function main(): Promise<void> {
     console.log(`  ${String(ms).padStart(5)} ms  p95 ${url}`)
   }
   console.log(`analysis p95 max: ${worstAnalysis} ms (target < 500)`)
+  // 019: the review of a whole year (24 forecasts), target < 1 s.
+  const yearReviewMs = await p95(
+    `/api/account-analysis/forecast/review?scope=year&from=${Number(todayIso().slice(0, 4)) - 1}-01-01`,
+  )
+  console.log(`  ${String(yearReviewMs).padStart(5)} ms  p95 year review (target < 1000)`)
 
   const csv = sparkasseCsv(50_000)
   const form = new FormData()
@@ -209,6 +221,7 @@ async function main(): Promise<void> {
   const ok =
     overviewMs < 2000 &&
     worstAnalysis < 500 &&
+    yearReviewMs < 1000 &&
     Object.values(pageMs).every((ms) => ms < 2000) &&
     importMs < 30_000 &&
     job.imported === 50_000

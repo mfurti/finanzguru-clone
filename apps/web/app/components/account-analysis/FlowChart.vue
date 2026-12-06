@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Income and expenses per month with the saldo as a line (018 US2, FR-007). A click on a
- * month opens its bookings.
+ * month selects it; with a selection the other months are dimmed (019 US2).
  */
 import { GroupedBar } from '@unovis/ts'
 import {
@@ -15,7 +15,9 @@ import {
 import type { FlowMonth } from '@finance/shared'
 import { formatEur, formatEurCompact, formatPct } from '~/utils/privacy'
 
-const props = defineProps<{ months: FlowMonth[] }>()
+const props = withDefaults(defineProps<{ months: FlowMonth[]; selected?: string[] }>(), {
+  selected: () => [],
+})
 const emit = defineEmits<{ select: [month: FlowMonth] }>()
 const { t } = useI18n()
 
@@ -25,7 +27,10 @@ const x = (row: Row) => row.index
 const bars = [(row: Row) => row.incomeCents / 100, (row: Row) => row.consumptionCents / 100]
 const saldo = (row: Row) => row.saldoCents / 100
 const COLORS = ['var(--color-emerald-500)', 'var(--color-rose-500)']
-const color = (_row: Row, series: number) => COLORS[series]
+const color = (row: Row, series: number) =>
+  props.selected.length === 0 || props.selected.includes(row.from)
+    ? COLORS[series]
+    : `color-mix(in srgb, ${COLORS[series]} 30%, transparent)`
 const barEvents = {
   [GroupedBar.selectors.bar]: { click: (row: Row) => emit('select', row) },
 }

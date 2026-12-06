@@ -9,7 +9,7 @@ import type { PeriodBounds } from '@finance/shared'
 import { type CashflowTx, type CategoryInfo, relevant } from './cashflow'
 import { ratio } from './money'
 import { normalizeCounterparty } from './recurring'
-import { shiftPeriod } from './period'
+import { periodBounds, shiftPeriod } from './period'
 
 export { BANK_ACCOUNT_TYPES } from '@finance/shared'
 
@@ -75,6 +75,44 @@ export function sumsBetween(
 }
 
 const change = (now: number, before: number) => ratio(now - before, before, 6)
+
+/**
+ * Budget months a period touches (019 R3): 1 for a month, 3 for a quarter, 12 for a year;
+ * a custom period counts every budget month it starts or ends in.
+ */
+export function budgetMonths(from: string, to: string, startDay = 1): number {
+  let count = 0
+  let bounds = periodBounds('month', from, startDay)
+  while (bounds.from <= to && count < 1200) {
+    count++
+    bounds = shiftPeriod('month', bounds.to, 1, startDay)
+  }
+  return Math.max(1, count)
+}
+
+export interface PeriodSummary extends PeriodSums {
+  months: number
+  avgIncomeCents: number
+  avgConsumptionCents: number
+}
+
+/** Sums of `from`–`to` and their averages per budget month, half-even (019 R3). */
+export function periodSummary(
+  txs: readonly AnalysisTx[],
+  categories: ReadonlyMap<string, CategoryInfo>,
+  from: string,
+  to: string,
+  months: number,
+): PeriodSummary {
+  const sums = sumsBetween(txs, categories, from, to)
+  const avg = (total: number) => Number(ratio(total, months, 0) ?? 0)
+  return {
+    ...sums,
+    months,
+    avgIncomeCents: avg(sums.incomeCents),
+    avgConsumptionCents: avg(sums.consumptionCents),
+  }
+}
 
 /** One row per period with the change against the same period a year earlier. */
 export function monthRows(

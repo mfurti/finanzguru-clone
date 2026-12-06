@@ -36,14 +36,22 @@ const series = computed(() => [
 const ys = computed(() => series.value.map((line) => line.y))
 const colors = computed(() => series.value.map((line) => line.color))
 
+/** Up to about a quarter the axis shows days, longer histories months (019: one period). */
+const short = computed(() => {
+  const first = points.value[0]?.date
+  const last = points.value.at(-1)?.date
+  if (!first || !last) return false
+  return Date.parse(last) - Date.parse(first) <= 100 * 86_400_000
+})
 const tickDate = (index: number) => {
   const point = points.value[Math.round(index)]
   if (!point) return ''
-  return new Intl.DateTimeFormat('de-DE', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${point.date}T00:00:00Z`))
+  return new Intl.DateTimeFormat(
+    'de-DE',
+    short.value
+      ? { day: '2-digit', month: '2-digit', timeZone: 'UTC' }
+      : { month: 'short', year: 'numeric', timeZone: 'UTC' },
+  ).format(new Date(`${point.date}T00:00:00Z`))
 }
 /** Tooltip text: date, then each line with its value (amounts follow the privacy mode). */
 const tooltip = (point: Point) => {

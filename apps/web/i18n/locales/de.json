@@ -1233,6 +1233,11 @@
       "3y": "3J",
       "max": "Max"
     },
+    "period": {
+      "mode": "Zeitraum",
+      "emptyTitle": "Keine Buchungen in diesem Zeitraum",
+      "emptyDescription": "Für den gewählten Zeitraum liegen noch keine Buchungen der ausgewählten Konten vor."
+    },
     "empty": {
       "title": "Noch keine Bankkonten",
       "description": "Die Analyse wertet Girokonto, Tagesgeld, Kreditkarte und Bargeld aus. Lege ein Konto an oder verbinde deine Bank.",
@@ -1240,6 +1245,10 @@
     },
     "kpi": {
       "total": "Kontostand gesamt",
+      "totalAt": "Kontostand am {date}",
+      "periodIncome": "Einnahmen",
+      "periodConsumption": "Ausgaben",
+      "saved": "Gespart",
       "change": "Veränderung im Zeitraum",
       "income": "Ø Einnahmen / Monat",
       "consumption": "Ø Ausgaben / Monat",
@@ -1267,7 +1276,8 @@
       "saved": "Gespart",
       "saldo": "Saldo",
       "yoy": "ggü. Vorjahr",
-      "yoyExpenses": "Ausgaben"
+      "yoyExpenses": "Ausgaben",
+      "bookings": "Buchungen ansehen"
     }
   },
   "contracts": {
@@ -1369,6 +1379,31 @@
       "year": "Dieses Jahr"
     },
     "estimate": "Schätzung",
+    "next": "Vorausschau",
+    "review": {
+      "title": "{period}: Ergebnis und Prognose vom {date}",
+      "titleNoData": "{period}: Ergebnis",
+      "yearTitle": "{period}: Ergebnis und Prognosen je Monat",
+      "actual": "Ist",
+      "expected": "erwartet am 5.",
+      "difference": "Abweichung",
+      "actualSurplus": "Überschuss (Ist)",
+      "expectedSurplus": "Überschuss (erwartet am 5.)",
+      "actualEnd": "Kontostand am {date}",
+      "expectedEnd": "erwartet am 5.: {amount}",
+      "inRange": "Der tatsächliche Kontostand am Monatsende lag in der erwarteten Spanne.",
+      "outOfRange": "Der tatsächliche Kontostand am Monatsende lag außerhalb der erwarteten Spanne.",
+      "noData": "Für diesen Zeitraum gibt es keine Prognose vom 5. – vor diesem Tag lagen noch keine Buchungen vor. Gezeigt wird nur das Ergebnis.",
+      "stored": "Die Prognose vom 5. nutzt die Buchungen bis zu diesem Tag; Verträge und erwartete Beträge so, wie sie heute gespeichert sind.",
+      "actualCourse": "Ist (ganzer Zeitraum)",
+      "month": "Monat",
+      "expectedBalance": "Kontostand erwartet",
+      "actualBalance": "Kontostand Ist",
+      "range": "In Spanne",
+      "yes": "ja",
+      "no": "nein"
+    },
+    "startOn": "Erwarteter Stand am {date}",
     "table": "Einnahmen-Überschuss-Rechnung {period}",
     "actual": "Ist bis heute",
     "expected": "noch erwartet",

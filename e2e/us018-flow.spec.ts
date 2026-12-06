@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 /**
  * 018 US2 (quickstart Q4, Q5): Geldfluss shows 12 months; a complete month matches the
  * bookings in Übersicht › Transaktionen to the cent (transfers neutral, the savings plan to
- * the depot as "gespart"); a month opens its bookings.
+ * the depot as "gespart"); a month's card opens its bookings (019).
  */
 type Month = {
   from: string
@@ -59,7 +59,9 @@ test.describe('018 US2 Analyse › Geldfluss', () => {
     }
     const month = flow.months.at(-2)!
     await page.goto('/analysis/flow')
+    // 019: a row selects the month; its card opens the bookings.
     await page.getByTestId(`flow-row-${month.from}`).click()
+    await page.getByTestId('flow-month-bookings').click()
     await expect(page).toHaveURL(new RegExp(`/transactions[?].*from=${month.from}`))
     await expect(page).toHaveURL(new RegExp(`to=${month.to}`))
     await expect(page.getByTestId('booking-period-label')).toHaveText(month.label)
