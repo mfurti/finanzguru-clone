@@ -6,7 +6,12 @@
  * The period bar (019 US3) steps back to past periods and forward to the next one, shown as a
  * projection from the expected end of the current period.
  */
-import { type AnalysisForecast, type ExpectedAmountDto, formatDate } from '@finance/shared'
+import {
+  type AnalysisForecast,
+  type AnalysisReview,
+  type ExpectedAmountDto,
+  formatDate,
+} from '@finance/shared'
 
 const { t } = useI18n()
 useHead({ title: t('accountAnalysis.views.forecast') })
@@ -35,6 +40,25 @@ const { data, refresh } = await useApi<AnalysisForecast>('/api/account-analysis/
     ...(mode.value === 'next' ? { from: shown.value.from } : {}),
   })),
 })
+/** Past period: actual next to the forecast "as of day 5" (019 R4), loaded on the client. */
+const review = ref<AnalysisReview | null>(null)
+watch(
+  [mode, () => shown.value.from, scope, accountsParam],
+  async () => {
+    review.value = null
+    if (mode.value !== 'past' || import.meta.server) return
+    const from = shown.value.from
+    try {
+      const result = await apiFetch<AnalysisReview>('/api/account-analysis/forecast/review', {
+        query: { accounts: accountsParam.value, scope: scope.value, from },
+      })
+      if (mode.value === 'past' && shown.value.from === from) review.value = result
+    } catch {
+      review.value = null
+    }
+  },
+  { immediate: true },
+)
 const { data: amounts, refresh: refreshAmounts } = await useApi<ExpectedAmountDto[]>(
   '/api/expected-amounts',
   { default: () => [] },
@@ -117,6 +141,7 @@ async function saveLimit(): Promise<void> {
       @current="period.toCurrent()"
       @pick="period.pick"
     />
+    <ForecastReview v-if="mode === 'past' && review" :review="review" />
     <template v-if="data && mode !== 'past'">
       <UAlert
         v-if="data.belowLimit"

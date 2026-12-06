@@ -90,6 +90,18 @@ registerEndpoint('/api/account-analysis/forecast', (event) => {
     ? { ...forecast, mode: 'next', from: '2027-01-01', to: '2027-01-31', label: 'Januar 2027' }
     : forecast
 })
+registerEndpoint('/api/account-analysis/forecast/review', () => ({
+  scope: 'month',
+  from: '2026-11-01',
+  to: '2026-11-30',
+  label: 'November 2026',
+  actual: forecast,
+  asOf: null,
+  asOfDate: null,
+  inRange: null,
+  reason: 'no-data',
+  months: [],
+}))
 registerEndpoint('/api/expected-amounts', () => [
   {
     id: 'e1',

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Balance course of the Prognose (018 US4, FR-017): actual line up to today, expected course
- * dashed with its range as a band, and the lowest expected point.
+ * dashed with its range as a band, and the lowest expected point. For a past period (019
+ * US3) `compare` adds the actual course of the whole period next to the then expected one.
  */
 import {
   VisArea,
@@ -15,7 +16,10 @@ import {
 import { type AnalysisForecast, formatDate } from '@finance/shared'
 import { formatEur, formatEurCompact } from '~/utils/privacy'
 
-const props = defineProps<{ data: AnalysisForecast }>()
+const props = defineProps<{
+  data: AnalysisForecast
+  compare?: { date: string; balanceCents: number }[]
+}>()
 const { t } = useI18n()
 
 type Point = AnalysisForecast['course'][number] & { index: number }
@@ -39,6 +43,13 @@ const lowestY = computed(
   () => (point: Point) =>
     point.date === props.data.lowest.date && !point.actual ? point.balanceCents / 100 : undefined,
 )
+const compared = computed(
+  () => new Map((props.compare ?? []).map((point) => [point.date, point.balanceCents])),
+)
+const compareY = (point: Point) => {
+  const cents = compared.value.get(point.date)
+  return cents === undefined ? undefined : cents / 100
+}
 const tick = (index: number) => {
   const point = points.value[Math.round(index)]
   return point ? formatDate(point.date).slice(0, 6) : ''
@@ -67,6 +78,13 @@ const tooltip = (point: Point) =>
           :line-width="2"
           :line-dash-array="[6, 5]"
         />
+        <VisLine
+          v-if="compare"
+          :x="x"
+          :y="compareY"
+          color="var(--color-emerald-500)"
+          :line-width="3"
+        />
         <VisScatter :x="x" :y="lowestY" color="var(--color-rose-500)" :size="10" />
         <VisAxis type="x" :tick-format="tick" :num-ticks="5" :grid-line="false" />
         <VisAxis
@@ -80,6 +98,9 @@ const tooltip = (point: Point) =>
       <template #fallback><USkeleton class="h-[240px] w-full" /></template>
     </ClientOnly>
     <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+      <span v-if="compare" class="text-emerald-500" data-testid="forecast-chart-compare">
+        ━ {{ t('forecast.review.actualCourse') }}
+      </span>
       <span>━ {{ t('forecast.legend.actual') }}</span>
       <span>┅ {{ t('forecast.legend.expected') }}</span>
       <span class="flex items-center gap-1">
