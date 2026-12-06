@@ -221,10 +221,15 @@ export class AccountAnalysisService {
     }
   }
 
-  /** Months of the range, oldest first, with prior-year changes (018 US2). */
+  /**
+   * Months of the range, oldest first, with prior-year changes (018 US2). A selected period
+   * `from` older than the range widens the months so that it is shown (019 FR-004).
+   */
   flow(query: AnalysisQuery, today = todayIso()): AnalysisFlow {
     const ids = this.bankAccounts(query.accounts).map((acc) => acc.id)
-    const periods = this.months(this.rangeFrom(query.range, ids, today), today)
+    const rangeFrom = this.rangeFrom(query.range, ids, today)
+    const start = query.from && query.from < rangeFrom ? query.from : rangeFrom
+    const periods = this.months(start, today)
     const txs = this.bookings(ids, addMonths(periods[0]!.from, -12), today)
     return { months: monthRows(txs, this.categories(), periods, today, this.startDay()) }
   }

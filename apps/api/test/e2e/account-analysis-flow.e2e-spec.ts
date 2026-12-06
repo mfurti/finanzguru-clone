@@ -62,4 +62,28 @@ describe('account analysis flow (018 T008)', () => {
     expect(month.savedCents).toBeGreaterThanOrEqual(toDepot)
     expect(month.saldoCents).toBe(income - out - toDepot)
   })
+
+  it('widens the months to a selected period before the range (019 T009)', async () => {
+    const get = async (query: string) =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/api/account-analysis/flow?${query}`,
+          headers: { cookie },
+        })
+      ).json<AnalysisFlow>()
+    const range = await get('range=6m')
+    const old = range.months[0]!
+    const earlier = new Date(`${old.from}T00:00:00Z`)
+    earlier.setUTCMonth(earlier.getUTCMonth() - 4)
+    const from = earlier.toISOString().slice(0, 10)
+    const to = new Date(Date.UTC(earlier.getUTCFullYear(), earlier.getUTCMonth() + 1, 0))
+      .toISOString()
+      .slice(0, 10)
+    const widened = await get(`range=6m&from=${from}&to=${to}`)
+    expect(widened.months[0]!.from).toBe(from)
+    expect(widened.months.length).toBe(range.months.length + 4)
+    const inside = await get(`range=6m&from=${range.months[2]!.from}&to=${range.months[2]!.to}`)
+    expect(inside.months).toEqual(range.months)
+  })
 })
