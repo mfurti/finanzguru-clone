@@ -32,4 +32,24 @@ describe('account analysis counterparties (018 T023)', () => {
     for (const row of body.payees)
       expect(Math.abs(row.averageCents * row.count - row.sumCents)).toBeLessThanOrEqual(row.count)
   })
+
+  it('counts only bookings of a selected period (019 T004)', async () => {
+    const get = async (query: string) =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/api/account-analysis/counterparties?${query}`,
+          headers: { cookie },
+        })
+      ).json<AnalysisCounterparties>()
+    const month = await get('from=2026-10-01&to=2026-10-31')
+    expect(month.from).toBe('2026-10-01')
+    expect(month.to).toBe('2026-10-31')
+    const rent = month.payees.find((row) => row.name === 'Demo Hausverwaltung')!
+    expect(rent.count).toBe(1)
+    const year = await get('range=1y')
+    expect(year.payees.find((row) => row.name === 'Demo Hausverwaltung')!.count).toBeGreaterThan(10)
+    const future = await get('from=2026-12-01&to=2099-12-31')
+    expect(future.to <= new Date().toISOString().slice(0, 10)).toBe(true)
+  })
 })

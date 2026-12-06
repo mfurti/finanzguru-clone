@@ -229,11 +229,12 @@ export class AccountAnalysisService {
     return { months: monthRows(txs, this.categories(), periods, today, this.startDay()) }
   }
 
-  /** Payees and payers of the range (018 US6). */
+  /** Payees and payers of the range or of the selected period up to today (018 US6, 019 R3). */
   counterpartyData(query: AnalysisQuery, today = todayIso()): AnalysisCounterparties {
     const ids = this.bankAccounts(query.accounts).map((acc) => acc.id)
-    const from = this.rangeFrom(query.range, ids, today)
-    return { from, to: today, ...counterparties(this.bookings(ids, from, today)) }
+    const from = query.from && query.to ? query.from : this.rangeFrom(query.range, ids, today)
+    const to = query.from && query.to && query.to < today ? query.to : today
+    return { from, to, ...counterparties(this.bookings(ids, from, to)) }
   }
 
   /** A subcategory by name within its main category, or null (018 R14). */
