@@ -2,10 +2,12 @@ import type { CategoryInfo } from '../../src/domain/cashflow'
 import { describe, expect, it } from 'vitest'
 import {
   type AnalysisTx,
+  budgetMonths,
   counterparties,
   kpis,
   markDepotTransfers,
   monthRows,
+  periodSummary,
   sumsBetween,
 } from '../../src/domain/account-analysis'
 import { lastPeriods } from '../../src/domain/period'
@@ -171,5 +173,35 @@ describe('account analysis domain (018 T003)', () => {
     expect(result.payers).toEqual([
       { key: 'eltern', name: 'Eltern', count: 1, sumCents: 60000, averageCents: 60000 },
     ])
+  })
+})
+
+describe('period summary (019 T003)', () => {
+  it('counts the budget months of a period', () => {
+    expect(budgetMonths('2026-11-01', '2026-11-30')).toBe(1)
+    expect(budgetMonths('2026-10-01', '2026-12-31')).toBe(3)
+    expect(budgetMonths('2026-01-01', '2026-12-31')).toBe(12)
+    expect(budgetMonths('2026-11-25', '2026-12-24', 25)).toBe(1)
+    expect(budgetMonths('2026-11-10', '2026-12-05')).toBe(2)
+  })
+
+  it('sums the period and averages per month half-even', () => {
+    const txs = [
+      tx('2026-10-05', 1001),
+      tx('2026-11-05', 1000),
+      tx('2026-12-05', 1000),
+      tx('2026-11-10', -500, { categoryId: 'food' }),
+      tx('2026-12-10', -1, { categoryId: 'food' }),
+      tx('2026-09-30', 99_999),
+    ]
+    const result = periodSummary(txs, categories, '2026-10-01', '2026-12-31', 3)
+    expect(result.incomeCents).toBe(3001)
+    expect(result.consumptionCents).toBe(501)
+    expect(result.months).toBe(3)
+    // 3001 / 3 = 1000.33 → 1000; 501 / 3 = 167
+    expect(result.avgIncomeCents).toBe(1000)
+    expect(result.avgConsumptionCents).toBe(167)
+    const half = periodSummary([tx('2026-11-05', 5)], categories, '2026-10-01', '2026-11-30', 2)
+    expect(half.avgIncomeCents).toBe(2)
   })
 })

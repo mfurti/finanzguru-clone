@@ -15,13 +15,15 @@ import type { AppDatabase } from '../../database/drizzle.module'
 import { account, transaction } from '../../database/schema'
 import {
   type AnalysisTx,
+  budgetMonths,
   counterparties,
   kpis,
   markDepotTransfers,
   monthRows,
+  periodSummary,
 } from '../../domain/account-analysis'
 import type { CategoryInfo } from '../../domain/cashflow'
-import { addMonths, lastPeriods, periodBounds, todayIso } from '../../domain/period'
+import { addDays, addMonths, lastPeriods, periodBounds, todayIso } from '../../domain/period'
 import { CashflowService } from '../cashflow/cashflow.service'
 import { downsample, OverviewService } from '../overview/overview.service'
 import { SettingsService } from '../settings/settings.service'
@@ -146,14 +148,23 @@ export class AccountAnalysisService {
     return markDepotTransfers(rows, depots)
   }
 
+  /**
+   * Überblick (018 US1). With `from`/`to` (019 R3) the history, change and sums cover only
+   * that period; the reserve keeps using the last 12 complete months, and the expected month
+   * end is only given when the period contains today.
+   */
   overviewData(query: AnalysisQuery, today = todayIso()): AnalysisOverview {
     const accounts = this.bankAccounts(query.accounts)
     const ids = accounts.map((acc) => acc.id)
-    const from = this.rangeFrom(query.range, ids, today)
+    const selected = query.from && query.to ? { from: query.from, to: query.to } : null
+    const end = selected && selected.to < today ? selected.to : today
+    const from = selected ? addDays(selected.from, -1) : this.rangeFrom(query.range, ids, today)
+    const firstBooking = this.firstBookingDate(ids)
+    const empty = selected !== null && (firstBooking === null || end < firstBooking)
     const byAccount = new Map(
       accounts.map((acc) => [
         acc.id,
-        this.overview.dailyTotals([{ id: acc.id, type: acc.type }], { from, to: today }),
+        this.overview.dailyTotals([{ id: acc.id, type: acc.type }], { from, to: end }),
       ]),
     )
     const days = byAccount.get(ids[0] ?? '')?.map((point) => point.date) ?? []
@@ -172,17 +183,41 @@ export class AccountAnalysisService {
       balanceCents: byAccount.get(acc.id)?.at(-1)?.valueCents ?? acc.balanceCents,
     }))
     const totalCents = balances.reduce((sum, acc) => sum + acc.balanceCents, 0)
-    const periods = this.months(from, today)
+    // Key figures and reserve: the range, or the last 12 complete months in period mode.
+    const periods = this.months(selected ? this.rangeFrom('1y', ids, today) : from, today)
     const txs = this.bookings(ids, addMonths(periods[0]!.from, -12), today)
-    const rows = monthRows(txs, this.categories(), periods, today, this.startDay())
+    const categories = this.categories()
+    const rows = monthRows(txs, categories, periods, today, this.startDay())
+    const currentTotal = accounts.reduce((sum, acc) => sum + acc.balanceCents, 0)
+    const contains = !selected || (selected.from <= today && today <= selected.to)
+    let period: AnalysisOverview['period'] = null
+    if (selected) {
+      const periodTxs =
+        selected.from < addMonths(periods[0]!.from, -12)
+          ? this.bookings(ids, selected.from, end)
+          : txs
+      period = {
+        from: selected.from,
+        to: selected.to,
+        ...periodSummary(
+          periodTxs,
+          categories,
+          selected.from,
+          end,
+          budgetMonths(selected.from, selected.to, this.startDay()),
+        ),
+      }
+    }
+    const shown = selected ? history.slice(1) : history
     return {
       accounts: balances,
       totalCents,
       changeCents: history.length > 0 ? totalCents - history[0]!.totalCents : 0,
-      ...kpis(rows, this.firstBookingDate(ids), totalCents),
-      expectedMonthEndCents: this.monthEnd ? this.monthEnd(query.accounts, today) : null,
-      period: null,
-      history: downsample(history),
+      ...kpis(rows, firstBooking, selected ? currentTotal : totalCents),
+      expectedMonthEndCents:
+        contains && this.monthEnd ? this.monthEnd(query.accounts, today) : null,
+      period,
+      history: empty ? [] : downsample(shown),
     }
   }
 
